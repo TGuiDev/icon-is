@@ -2,7 +2,7 @@
 
 # Builds the static site into an output directory from the icons bundled with the gem.
 
-require "cgi"
+require "cgi/escape"
 require "fileutils"
 require "json"
 require_relative "../lib/icon_is"
@@ -49,6 +49,7 @@ class SiteBuilder
         FileUtils.mkdir_p(dest)
         FileUtils.cp(Dir[set.path.join(variant.to_s, "*.svg").to_s], dest)
       end
+      FileUtils.cp(set.path.join("LICENSE").to_s, File.join(@out, "icons", set.name.to_s, "LICENSE"))
     end
   end
 
@@ -74,7 +75,7 @@ class SiteBuilder
     rows = data["sets"].map do |s|
       variants = s["variants"].map { |v| "<code>:#{v}</code>" }.join(" ")
       <<~HTML.strip
-        <tr><td><a href="#{CGI.escapeHTML(s['homepage'].to_s)}">#{CGI.escapeHTML(s['label'])}</a></td><td><code>:#{s['id']}</code></td><td>#{variants}</td><td>#{format_number(counts[s['id']])}</td><td>#{s['version']}</td><td>#{s['license']}</td></tr>
+        <tr><td><a href="#{CGI.escapeHTML(s['homepage'].to_s)}">#{CGI.escapeHTML(s['label'])}</a></td><td><code>:#{s['id']}</code></td><td>#{variants}</td><td>#{format_number(counts[s['id']])}</td><td>#{s['version']}</td><td><a href="icons/#{s['id']}/LICENSE">#{s['license']}</a></td></tr>
       HTML
     end
     rows.join("\n")

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "cgi"
+require "cgi/escape"
 
 module IconIs
   # Turns a stored SVG file into an <svg> string with the caller's attributes.
@@ -24,8 +24,7 @@ module IconIs
         out["width"] = dim
         out["height"] = dim
 
-        classes = [IconIs.config.default_class, attrs.delete(:class) || attrs.delete("class")]
-                  .compact.map(&:to_s).reject(&:empty?)
+        classes = class_list([IconIs.config.default_class, attrs.delete(:class) || attrs.delete("class")])
         out["class"] = classes.join(" ") unless classes.empty?
 
         flatten_attrs(attrs).each do |key, value|
@@ -64,6 +63,16 @@ module IconIs
           attrs = match[1].scan(ATTR_PATTERN).to_h { |k, v| [k, CGI.unescapeHTML(v)] }.freeze
           entry = [attrs, match[2].strip].freeze
           @lock.synchronize { @cache[key] ||= entry }
+        end
+      end
+
+      # Accepts strings, arrays (nested, with nils) and { "name" => condition } hashes.
+      def class_list(value)
+        case value
+        when nil, false then []
+        when Array then value.flat_map { |v| class_list(v) }
+        when Hash then value.select { |_, on| on }.keys.flat_map { |k| class_list(k) }
+        else value.to_s.split
         end
       end
 

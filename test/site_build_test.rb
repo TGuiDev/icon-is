@@ -15,6 +15,13 @@ class SiteBuildTest < Minitest::Test
       end
       assert File.exist?(File.join(dir, "icons/lucide/outline/heart.svg"))
       assert File.exist?(File.join(dir, "icons/heroicons/micro/home.svg"))
+      %w[lucide heroicons tabler].each do |set|
+        assert File.exist?(File.join(dir, "icons/#{set}/LICENSE")), "#{set} LICENSE missing from site"
+      end
+      %w[index.html docs.html].each do |page|
+        html = File.read(File.join(dir, page), encoding: "UTF-8")
+        assert_includes html, 'href="icons/lucide/LICENSE"', "#{page} must link the licenses"
+      end
 
       data = JSON.parse(File.read(File.join(dir, "data/icons.json"), encoding: "UTF-8"))
       expected = IconIs::BUILTIN_SETS.sum do |set, variants|

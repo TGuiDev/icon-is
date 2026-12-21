@@ -87,6 +87,27 @@ class IconSyncTest < Minitest::Test
     end
   end
 
+  def test_normalize_rejects_unsafe_content
+    base = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">%s</svg>'
+    [
+      "<script>alert(1)</script>",
+      '<path d="M1 1" onclick="alert(1)"/>',
+      '<foreignObject><div/></foreignObject>',
+      '<a href="javascript:alert(1)"><path d="M1 1"/></a>',
+      '<path d="M1 1" style="fill:red"/>',
+      '<use href="#x"/>'
+    ].each do |inner|
+      assert_raises(IconSync::UnsafeSvg, inner) { IconSync.normalize_svg(format(base, inner)) }
+    end
+    assert_raises(IconSync::UnsafeSvg) { IconSync.normalize_svg('<svg onload="x()"><path d="M1 1"/></svg>') }
+  end
+
+  def test_normalize_accepts_common_shapes
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g><circle cx="1" cy="1" r="1"/>' \
+          '<rect x="1" y="1" width="2" height="2" rx="1"/><polyline points="1 2"/><line x1="1" y1="1" x2="2" y2="2"/></g></svg>'
+    assert_equal svg, IconSync.normalize_svg(svg)
+  end
+
   def test_tabler_tags_format
     tags = IconSync.extract_tags('{"a-b":{"name":"a-b","tags":["x","y"]}}', "tabler")
     assert_equal({ "a-b" => %w[x y] }, tags)

@@ -43,6 +43,12 @@ class RendererTest < Minitest::Test
     assert_includes IconIs.svg("heart"), 'class="icon"'
   end
 
+  def test_class_accepts_arrays_and_hashes
+    assert_includes IconIs.svg("heart", class: ["btn", nil, ["big"]]), 'class="btn big"'
+    assert_includes IconIs.svg("heart", class: { "on" => true, "off" => false }), 'class="on"'
+    refute_includes IconIs.svg("heart", class: [nil, ""]), "class="
+  end
+
   def test_data_aria_and_underscores
     svg = IconIs.svg("heart", data: { action: "close", turbo_frame: "x" }, stroke_width: 1.5)
     assert_includes svg, 'data-action="close"'

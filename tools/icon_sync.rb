@@ -18,6 +18,12 @@ require "zlib"
 class IconSync
   REGISTRY = "https://registry.npmjs.org"
   DROP_ROOT_ATTRS = %w[width height class aria-hidden data-slot].freeze
+  # Vendored SVGs are emitted as html_safe, so anything that can run code is refused.
+  ALLOWED_ELEMENTS = %w[svg g path circle rect line polyline polygon ellipse title desc defs
+                        clipPath mask linearGradient radialGradient stop].freeze
+  FORBIDDEN_ATTR = /\A(on|href\z|xlink:href\z|style\z)/i
+
+  class UnsafeSvg < StandardError; end
 
   def self.normalize_svg(source)
     root = REXML::Document.new(source).root
@@ -25,6 +31,7 @@ class IconSync
 
     DROP_ROOT_ATTRS.each { |attr| root.delete_attribute(attr) }
     strip_noise(root)
+    check_safe(root)
     serialize(root)
   end
 
@@ -46,6 +53,20 @@ class IconSync
   def self.escape(value, quotes: true)
     out = value.gsub("&", "&amp;").gsub("<", "&lt;").gsub(">", "&gt;")
     quotes ? out.gsub('"', "&quot;") : out
+  end
+
+  def self.check_safe(element)
+    raise UnsafeSvg, "element <#{element.expanded_name}> is not allowed" unless ALLOWED_ELEMENTS.include?(element.name)
+
+    element.attributes.each_attribute do |attr|
+      raise UnsafeSvg, "attribute #{attr.expanded_name} is not allowed" if attr.expanded_name.match?(FORBIDDEN_ATTR)
+    end
+    element.children.each do |child|
+      case child
+      when REXML::Element then check_safe(child)
+      when REXML::CData then raise UnsafeSvg, "CDATA is not allowed"
+      end
+    end
   end
 
   def self.strip_noise(element)
