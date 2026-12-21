@@ -47,6 +47,22 @@ function suggest(names: string[], key: string) {
   return best
 }
 
+const FALLBACK: Record<string, string> = { lucide: "rocket", heroicons: "rocket-launch", tabler: "rocket", thesvg: "ruby" }
+
+/** Name to show after switching set or variant: the same icon when the new
+ *  set has it, else a close relative (rocket → rocket-launch), else a default. */
+function resolveName(data: IconData | null, set: string, variant: string, name: string) {
+  if (!data) return name
+  const key = name.trim().toLowerCase().replace(/[\s_]+/g, "-")
+  if (hasIcon(data, set, variant, key)) return key
+  const names = data.icons.filter((i) => i.set === set && i.variant === variant).map((i) => i.name)
+  const related = key && (names.find((n) => n.startsWith(`${key}-`)) ?? names.find((n) => n.endsWith(`-${key}`)))
+  if (related) return related
+  const known = new Set(names)
+  const familiar = [FALLBACK[set], ...DEMOS.map((d) => d.name), "github", "vercel", "star", "heart", "home"]
+  return familiar.find((n) => known.has(n)) ?? names[0] ?? key
+}
+
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 
 /** The hero: an editable `<%= icon … %>` line and the SVG it renders. Types
@@ -58,6 +74,9 @@ export function LiveHelper({ data }: { data: IconData | null }) {
   const [auto, setAuto] = useState(true)
   const [svg, setSvg] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  // The name the visitor (or the demo) asked for; switching set starts from it,
+  // so rocket stays rocket in tabler instead of drifting to rocket-launch.
+  const baseName = useRef(DEMOS[0].name)
 
   // Typewriter loop over DEMOS.
   useEffect(() => {
@@ -67,6 +86,7 @@ export function LiveHelper({ data }: { data: IconData | null }) {
       const t = setInterval(() => {
         i = (i + 1) % DEMOS.length
         setName(DEMOS[i].name)
+        baseName.current = DEMOS[i].name
         setSet(DEMOS[i].set)
         setVariant(DEMOS[i].variant)
       }, 3200)
@@ -83,6 +103,7 @@ export function LiveHelper({ data }: { data: IconData | null }) {
         }
         if (cancelled) return
         const demo = DEMOS[i]
+        baseName.current = demo.name
         setSet(demo.set)
         setVariant(demo.variant)
         for (let n = 1; n <= demo.name.length && !cancelled; n++) {
@@ -141,6 +162,7 @@ export function LiveHelper({ data }: { data: IconData | null }) {
             onChange={(e) => {
               takeOver()
               setName(e.target.value.slice(0, 40))
+              baseName.current = e.target.value.slice(0, 40)
             }}
             onFocus={takeOver}
             spellCheck={false}
@@ -169,6 +191,7 @@ export function LiveHelper({ data }: { data: IconData | null }) {
                 takeOver()
                 setSet(s)
                 setVariant(undefined)
+                setName(resolveName(data, s, data?.sets.get(s)?.default_variant ?? "", baseName.current))
               }}
               aria-pressed={s === set}
               className={cn(
@@ -189,6 +212,7 @@ export function LiveHelper({ data }: { data: IconData | null }) {
                 onClick={() => {
                   takeOver()
                   setVariant(v)
+                  setName(resolveName(data, set, v, baseName.current))
                 }}
                 aria-pressed={v === activeVariant}
                 className={cn(
@@ -217,7 +241,7 @@ export function LiveHelper({ data }: { data: IconData | null }) {
               {suggestion && <> Did you mean "{suggestion}"?</>}
             </p>
             {suggestion && (
-              <button type="button" onClick={() => setName(suggestion)} className="text-muted-foreground hover:text-foreground mt-3 underline underline-offset-4">
+              <button type="button" onClick={() => { setName(suggestion); baseName.current = suggestion }} className="text-muted-foreground hover:text-foreground mt-3 underline underline-offset-4">
                 usar "{suggestion}"
               </button>
             )}
