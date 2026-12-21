@@ -22,7 +22,7 @@ module IconIs
 
     # Loaded lazily; concurrent first calls may both parse, with identical results.
     def manifest
-      @manifest ||= JSON.parse(path.join("manifest.json").read).freeze
+      @manifest ||= JSON.parse(path.join("manifest.json").read(encoding: "UTF-8")).freeze
     end
 
     def tags
@@ -47,7 +47,7 @@ module IconIs
         raise IconNotFound, not_found_message(icon, key, variant)
       end
 
-      path.join(variant.to_s, "#{key}.svg").read
+      path.join(variant.to_s, "#{key}.svg").read(encoding: "UTF-8")
     end
 
     def resolve_variant(variant)

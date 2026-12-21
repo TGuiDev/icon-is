@@ -26,4 +26,5 @@ module IconIs
   end
 end
 
+require_relative "icon_is/sets"
 require_relative "icon_is/railtie" if defined?(Rails::Railtie)

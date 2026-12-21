@@ -1,0 +1,27 @@
+# Versões fixadas dos conjuntos de ícones. Para atualizar: mude a versão e rode `bundle exec rake icons:sync`.
+lucide:
+  label: Lucide
+  package: lucide-static
+  version: 1.94.0
+  license: ISC
+  homepage: https://lucide.dev
+  default_variant: outline
+  variants: { outline: icons }
+  tags: { file: tags.json, format: lucide }
+heroicons:
+  label: Heroicons
+  package: heroicons
+  version: 2.2.0
+  license: MIT
+  homepage: https://heroicons.com
+  default_variant: outline
+  variants: { outline: 24/outline, solid: 24/solid, mini: 20/solid, micro: 16/solid }
+tabler:
+  label: Tabler Icons
+  package: "@tabler/icons"
+  version: 3.61.0
+  license: MIT
+  homepage: https://tabler.io/icons
+  default_variant: outline
+  variants: { outline: icons/outline, filled: icons/filled }
+  tags: { file: icons.json, format: tabler }

@@ -56,6 +56,17 @@ class IconSetTest < Minitest::Test
     assert_equal "1.0.0", @set.manifest["version"]
   end
 
+  def test_reads_utf8_manifest_regardless_of_locale
+    old = Encoding.default_external
+    Encoding.default_external = Encoding::US_ASCII
+    set = IconIs::IconSet.new(name: :demo2, path: File.join(FIXTURE_ICONS, "demo"),
+                              variants: %i[outline], default_variant: :outline)
+    assert_equal ["próximo"], set.tags["arrow-right"]
+    assert_includes set.read("heart"), "<svg"
+  ensure
+    Encoding.default_external = old
+  end
+
   def test_module_helpers
     assert_includes IconIs.sets, :demo
     assert_same @set, IconIs.set(:demo)

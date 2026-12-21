@@ -9,3 +9,15 @@ Rake::TestTask.new(:test) do |t|
 end
 
 task default: :test
+
+namespace :icons do
+  desc "Baixa os conjuntos fixados em icons.yml e regenera icons/"
+  task :sync do
+    require_relative "tools/icon_sync"
+    result = IconSync.new(config_path: File.expand_path("icons.yml", __dir__),
+                          out_dir: File.expand_path("icons", __dir__)).run
+    result.each do |set, r|
+      puts format("%-10s %5d icons  (+%d / -%d)", set, r[:total], r[:added], r[:removed])
+    end
+  end
+end
