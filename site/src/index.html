@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>icon_is — ícones SVG para Ruby e Rails</title>
+  <meta name="description" content="{{COUNT}} ícones de Lucide, Heroicons e Tabler para usar em Ruby e Rails como SVG inline.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><img src="assets/favicon.svg" alt="" width="22" height="22"> icon_is</a>
+    <nav>
+      <span class="version">v{{VERSION}}</span>
+      <a href="docs.html">Documentação</a>
+      <a href="https://github.com/TGuiDev/icon-is">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title" class="visually-hidden">Buscar ícones</h1>
+      <div class="codeline" role="search">
+        <span class="tok-erb">&lt;%=</span>
+        <span class="tok-fn">icon</span>
+        <span class="tok-arg"><span class="tok-str">"</span><label class="visually-hidden" for="q">Nome do ícone</label><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="heart" aria-describedby="hero-hint"><span class="tok-str">"</span><span id="code-set" class="tok-opt"></span><span id="code-variant" class="tok-opt"></span></span>
+        <span class="tok-erb">%&gt;</span>
+      </div>
+      <p id="hero-hint" class="hero-hint">Digite o nome entre as aspas. São {{COUNT}} ícones de Lucide, Heroicons e Tabler, que viram SVG direto no seu HTML. Atalho: <kbd>/</kbd></p>
+    </section>
+
+    <section class="filters" aria-label="Filtros">
+      <div class="chips" role="group" aria-label="Conjunto" id="set-chips"></div>
+      <div class="chips chips-variant" role="group" aria-label="Variante" id="variant-chips"></div>
+      <p class="count" id="count" aria-live="polite"></p>
+    </section>
+
+    <section aria-label="Resultados">
+      <ul class="grid" id="grid"></ul>
+      <div id="sentinel" aria-hidden="true"></div>
+      <div class="empty" id="empty" hidden>
+        <p>Nenhum ícone com esse nome.</p>
+        <p>Tente um termo em inglês, como <button type="button" class="link" data-try="arrow">arrow</button> ou <button type="button" class="link" data-try="user">user</button>, ou procure em todos os conjuntos.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="panel" aria-labelledby="panel-name">
+    <form method="dialog" class="panel-close"><button aria-label="Fechar">×</button></form>
+    <div class="panel-preview" id="panel-preview"></div>
+    <label class="panel-size">Tamanho <input type="range" id="panel-size" min="16" max="64" step="4" value="48"> <output id="panel-size-out">48px</output></label>
+    <h2 id="panel-name"></h2>
+    <p class="panel-meta" id="panel-meta"></p>
+    <pre class="panel-code"><code id="panel-code"></code></pre>
+    <div class="panel-actions">
+      <button type="button" class="btn btn-primary" id="copy-helper">Copiar helper</button>
+      <button type="button" class="btn" id="copy-svg">Copiar SVG</button>
+      <a class="btn" id="download-svg" download>Baixar SVG</a>
+    </div>
+    <p class="panel-tags" id="panel-tags"></p>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="footer">
+    <p>Ícones de <a href="https://lucide.dev">Lucide</a> (ISC), <a href="https://heroicons.com">Heroicons</a> (MIT) e <a href="https://tabler.io/icons">Tabler</a> (MIT). A gem icon_is é MIT.</p>
+  </footer>
+
+  <script src="assets/app.js" defer></script>
+</body>
+</html>

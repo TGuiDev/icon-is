@@ -21,3 +21,19 @@ namespace :icons do
     end
   end
 end
+
+namespace :site do
+  desc "Gera o site estático em _site/"
+  task :build do
+    require_relative "site/build"
+    out = File.expand_path("_site", __dir__)
+    FileUtils.rm_rf(out)
+    SiteBuilder.new(out_dir: out).build
+    puts "Site gerado em #{out}"
+  end
+
+  desc "Serve _site/ em http://localhost:8000"
+  task serve: :build do
+    sh "ruby -run -e httpd _site -p 8000"
+  end
+end
