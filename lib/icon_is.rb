@@ -1,0 +1,24 @@
+# frozen_string_literal: true
+
+require "pathname"
+require_relative "icon_is/version"
+require_relative "icon_is/errors"
+require_relative "icon_is/configuration"
+
+module IconIs
+  ROOT = Pathname.new(File.expand_path("..", __dir__))
+
+  class << self
+    def config
+      @config ||= Configuration.new
+    end
+
+    def configure
+      yield config
+    end
+
+    def reset_config!
+      @config = Configuration.new
+    end
+  end
+end
