@@ -4,6 +4,8 @@ require "pathname"
 require_relative "icon_is/version"
 require_relative "icon_is/errors"
 require_relative "icon_is/configuration"
+require_relative "icon_is/icon_set"
+require_relative "icon_is/registry"
 
 module IconIs
   ROOT = Pathname.new(File.expand_path("..", __dir__))
