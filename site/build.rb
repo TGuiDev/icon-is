@@ -39,7 +39,10 @@ class SiteBuilder
         FileUtils.mkdir_p(dest)
         FileUtils.cp(Dir[set.path.join(variant.to_s, "*.svg").to_s], dest)
       end
-      FileUtils.cp(set.path.join("LICENSE").to_s, File.join(@out, "icons", set.name.to_s, "LICENSE"))
+      %w[LICENSE meta.json].each do |file|
+        source = set.path.join(file)
+        FileUtils.cp(source.to_s, File.join(@out, "icons", set.name.to_s, file)) if source.exist?
+      end
     end
   end
 
@@ -51,11 +54,13 @@ class SiteBuilder
       set.variants.each do |variant|
         set.icons(variant).each { |name| icons << [name, set.name.to_s, variant.to_s, tags.fetch(name, [])] }
       end
+      meta = set.path.join("meta.json")
       {
-        "id" => set.name.to_s, "label" => m.fetch("label"), "version" => m.fetch("version"),
-        "license" => m.fetch("license"), "homepage" => m["homepage"],
-        "variants" => set.variants.map(&:to_s), "default_variant" => set.default_variant.to_s
-      }
+        "id" => set.name.to_s, "label" => m.fetch("label"), "kind" => m.fetch("kind", "icons"),
+        "version" => m.fetch("version"), "license" => m.fetch("license"), "homepage" => m["homepage"],
+        "variants" => set.variants.map(&:to_s), "default_variant" => set.default_variant.to_s,
+        "meta" => (JSON.parse(meta.read(encoding: "UTF-8")) if meta.exist?)
+      }.compact
     end
     { "version" => IconIs::VERSION, "sets" => set_info, "icons" => icons }
   end

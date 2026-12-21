@@ -1,182 +1,231 @@
-import { SearchIcon } from "lucide-react"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { ArrowRightIcon } from "lucide-react"
+import { useEffect, useMemo, useState } from "react"
 
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { CodeBlock } from "@/components/code-block"
 import { CommandSearch, useCommandShortcut } from "@/components/command-search"
-import { IconGrid } from "@/components/icon-grid"
-import { IconSheet } from "@/components/icon-sheet"
+import { IconGlyph } from "@/components/icon-glyph"
+import { LiveHelper } from "@/components/live-helper"
 import { SiteFooter, SiteHeader } from "@/components/site-header"
-import { formatNumber, loadIconData, searchIcons, type Icon, type IconData } from "@/lib/data"
+import { Example, ExamplesContext } from "@/docs/ui"
+import { docHref } from "@/docs/pages"
+import { formatNumber, iconLink, loadExamples, loadIconData, type Example as ExampleData, type Icon, type IconData, type Kind } from "@/lib/data"
+import { href } from "@/lib/paths"
 
-type State = { q: string; set: string; variant: string }
-
-function readUrl(data: IconData): State & { icon: string | null } {
+// Old gallery links (?q=…&icon=…) pointed at the home page.
+function redirectLegacyGallery() {
   const p = new URLSearchParams(location.search)
-  const set = data.sets.get(p.get("set") ?? "")
-  const variant = set && set.variants.includes(p.get("variant") ?? "") ? p.get("variant")! : set?.default_variant ?? ""
-  return { q: p.get("q") ?? "", set: set?.id ?? "", variant, icon: p.get("icon") }
+  if (!p.has("q") && !p.has("icon") && !p.has("set")) return false
+  const brands = p.get("set") === "thesvg" || p.get("icon")?.startsWith("thesvg/")
+  location.replace(href(`${brands ? "marcas" : "icones"}.html${location.search}`))
+  return true
 }
 
-function writeUrl(state: State, data: IconData, icon: Icon | null) {
-  const p = new URLSearchParams()
-  if (state.q) p.set("q", state.q)
-  if (state.set) p.set("set", state.set)
-  if (state.set && state.variant !== data.sets.get(state.set)?.default_variant) p.set("variant", state.variant)
-  if (icon) p.set("icon", `${icon.set}/${icon.variant}/${icon.name}`)
-  const qs = p.toString()
-  history.replaceState(null, "", qs ? `?${qs}` : location.pathname)
+const ICON_WALL: [string, string, string?][] = [
+  ["heart", "lucide"], ["home", "heroicons"], ["bell", "tabler", "filled"], ["search", "lucide"], ["calendar", "heroicons"],
+  ["camera", "tabler"], ["mail", "lucide"], ["star", "heroicons", "solid"], ["cloud", "tabler"], ["settings", "lucide"],
+  ["user", "heroicons"], ["map-pin", "tabler"], ["bookmark", "lucide"], ["bolt", "heroicons", "solid"], ["music", "tabler"],
+  ["shopping-cart", "lucide"], ["chat-bubble-left", "heroicons"], ["lock", "tabler", "filled"], ["image", "lucide"], ["globe-alt", "heroicons"],
+  ["code", "tabler"], ["rocket", "lucide"], ["fire", "heroicons", "solid"], ["coffee", "tabler"], ["sun", "lucide"],
+  ["moon", "heroicons"], ["umbrella", "tabler"], ["trash-2", "lucide"], ["gift", "heroicons"], ["plane", "tabler"],
+  ["leaf", "lucide"], ["puzzle-piece", "heroicons", "solid"], ["brand-ruby", "tabler"], ["terminal", "lucide"], ["key", "heroicons"],
+  ["headphones", "tabler"], ["zap", "lucide"], ["light-bulb", "heroicons"], ["bike", "tabler"], ["palette", "lucide"],
+  ["anchor", "lucide"], ["cube", "heroicons"], ["flag", "tabler"], ["feather", "lucide"],
+]
+
+const BRAND_WALL = [
+  "ruby", "ruby-on-rails", "github", "postgresql", "redis", "docker", "stripe", "figma", "slack", "discord",
+  "shopify", "heroku", "vercel", "notion", "linear", "spotify", "google", "apple", "hotwire", "turbo",
+  "rubygems", "sentry", "cloudflare", "kubernetes", "mysql", "sqlite", "mongodb", "elasticsearch", "nginx", "aws",
+  "gitlab", "bitbucket", "jira", "trello", "dropbox", "zoom", "whatsapp", "telegram", "youtube", "twitch",
+  "npm", "nodejs", "python", "go", "rust", "typescript", "javascript", "react", "vuejs", "svelte",
+]
+
+function useData() {
+  const [data, setData] = useState<IconData | null>(null)
+  const [examples, setExamples] = useState<Record<string, ExampleData> | null>(null)
+  useEffect(() => {
+    loadIconData().then(setData).catch(() => {})
+    loadExamples().then(setExamples).catch(() => setExamples({}))
+  }, [])
+  return { data, examples }
 }
+
+function Wall({ data, kind }: { data: IconData; kind: Kind }) {
+  const icons = useMemo(() => {
+    const index = new Map(data.icons.map((i) => [`${i.set}/${i.variant}/${i.name}`, i]))
+    const picks: (Icon | undefined)[] =
+      kind === "icons"
+        ? ICON_WALL.map(([name, set, variant]) => index.get(`${set}/${variant ?? data.sets.get(set)?.default_variant}/${name}`))
+        : BRAND_WALL.map((name) => index.get(`thesvg/color/${name}`))
+    return picks.filter((i): i is Icon => !!i).slice(0, 40)
+  }, [data, kind])
+
+  return (
+    <ul className="grid grid-cols-8 gap-x-2 gap-y-4 sm:gap-y-5" aria-hidden="true">
+      {icons.map((icon, n) => (
+        <li key={`${icon.set}/${icon.name}`} className="grid place-items-center" style={{ animationDelay: `${n * 12}ms` }}>
+          <IconGlyph icon={icon} data={data} colored={kind === "brands"} className="size-6 transition-transform duration-200 group-hover:scale-110 sm:size-7" />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function CollectionCard({ data, kind }: { data: IconData; kind: Kind }) {
+  const count = data.icons.filter((i) => data.sets.get(i.set)?.kind === kind && i.variant === data.sets.get(i.set)?.default_variant).length
+  const icons = kind === "icons"
+  return (
+    <a
+      href={href(icons ? "icones.html" : "marcas.html")}
+      className="group bg-card hover:border-foreground/25 focus-visible:ring-ring/50 flex flex-col gap-8 rounded-xl border p-6 transition-colors outline-none focus-visible:ring-[3px] sm:p-8"
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div className="space-y-1.5">
+          <h3 className="text-xl font-semibold tracking-tight">
+            {icons ? "Ícones" : "Marcas"} <span className="text-muted-foreground ml-1 font-mono text-sm font-normal tabular-nums">{formatNumber(count)}</span>
+          </h3>
+          <p className="text-muted-foreground text-sm">
+            {icons
+              ? "Lucide, Heroicons e Tabler. Traço ou preenchido, sempre na cor do texto."
+              : "Logos do theSVG em cor, ou em uma cor só para combinar com o resto da página."}
+          </p>
+        </div>
+        <ArrowRightIcon className="text-muted-foreground group-hover:text-foreground mt-1 size-5 shrink-0 transition-transform group-hover:translate-x-0.5" />
+      </div>
+      <Wall data={data} kind={kind} />
+    </a>
+  )
+}
+
+const FACTS: [string, string, string, string][] = [
+  ["A cor vem do CSS", "Os ícones usam currentColor. Uma classe como text-red-500 no ícone ou no elemento pai já muda a cor.", "palette", "tamanho-e-cor"],
+  ["Nada para carregar", "Sem fonte de ícones, sem JavaScript e sem pedido extra: o SVG vai dentro do HTML que o Rails já está enviando.", "zap", "index"],
+  ["Tudo dentro da gem", "Os SVGs estão na gem. Nada vem de uma CDN, e o deploy funciona sem internet.", "package", "instalacao"],
+  ["Erros que dizem o que fazer", "Um nome errado levanta um erro com sugestão. Em produção, vira um comentário no HTML e a página não cai.", "circle-alert", "icone-inexistente"],
+]
+
+const DEMOS: [string, string, string][] = [
+  ["rails-link", "Ícone e texto no mesmo link", "Funciona dentro de link_to, button_to e qualquer helper com bloco."],
+  ["brands-login", "Logo da marca, em uma cor", "Com variant: :mono o logo segue a cor do botão, como os outros ícones."],
+  ["a11y-title", "Ícone com significado", "Passe title: e o SVG ganha role=\"img\" e um <title> para leitores de tela."],
+]
 
 export function HomePage() {
-  const [data, setData] = useState<IconData | null>(null)
-  const [error, setError] = useState(false)
-  const [state, setState] = useState<State>({ q: "", set: "", variant: "" })
-  const [query, setQuery] = useState("")
-  const [selected, setSelected] = useState<Icon | null>(null)
+  const [redirecting] = useState(redirectLegacyGallery)
+  const { data, examples } = useData()
   const [cmdOpen, setCmdOpen] = useState(false)
-  const inputRef = useRef<HTMLInputElement>(null)
   useCommandShortcut(setCmdOpen)
 
-  useEffect(() => {
-    loadIconData()
-      .then((d) => {
-        const initial = readUrl(d)
-        setData(d)
-        setState({ q: initial.q, set: initial.set, variant: initial.variant })
-        setQuery(initial.q)
-        if (initial.icon) {
-          const [set, variant, name] = initial.icon.split("/")
-          setSelected(d.icons.find((i) => i.set === set && i.variant === variant && i.name === name) ?? null)
-        }
-      })
-      .catch(() => setError(true))
-  }, [])
+  if (redirecting) return null
 
-  useEffect(() => {
-    const t = setTimeout(() => setState((s) => (s.q === query ? s : { ...s, q: query })), 100)
-    return () => clearTimeout(t)
-  }, [query])
-
-  useEffect(() => {
-    if (data) writeUrl(state, data, selected)
-  }, [state, data, selected])
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const tag = (document.activeElement as HTMLElement | null)?.tagName ?? ""
-      if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(tag) && !cmdOpen && !selected) {
-        e.preventDefault()
-        inputRef.current?.focus()
-      }
-    }
-    document.addEventListener("keydown", onKey)
-    return () => document.removeEventListener("keydown", onKey)
-  }, [cmdOpen, selected])
-
-  const results = useMemo(() => (data ? searchIcons(data, state.q, state.set, state.variant) : []), [data, state])
-
-  const selectSet = useCallback(
-    (id: string) => setState((s) => ({ ...s, set: id === "all" ? "" : id, variant: id === "all" ? "" : data?.sets.get(id)?.default_variant ?? "" })),
-    [data]
-  )
-
-  const total = data?.icons.length ?? 0
-  const currentSet = state.set ? data?.sets.get(state.set) : undefined
+  const iconCount = data ? data.icons.filter((i) => data.sets.get(i.set)?.kind === "icons" && i.variant === data.sets.get(i.set)?.default_variant).length : 0
+  const brandCount = data ? data.icons.filter((i) => data.sets.get(i.set)?.kind === "brands" && i.variant === data.sets.get(i.set)?.default_variant).length : 0
 
   return (
     <div className="flex min-h-svh flex-col">
-      <SiteHeader page="icons" version={data?.version} onSearch={() => setCmdOpen(true)} />
+      <SiteHeader page="home" version={data?.version} onSearch={() => setCmdOpen(true)} />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6">
-        <section className="flex flex-col items-start gap-5 py-12 md:py-16">
-          <a href="docs/conjuntos.html" className="bg-muted hover:bg-muted/70 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium transition-colors">
-            Lucide · Heroicons · Tabler
-          </a>
-          <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance md:text-5xl">
-            Ícones SVG para Ruby e Rails
-          </h1>
-          <p className="text-muted-foreground max-w-2xl text-lg text-balance">
-            {total ? formatNumber(total) : "Milhares de"} ícones prontos para usar com{" "}
-            <code className="bg-muted text-foreground rounded px-1.5 py-0.5 font-mono text-[0.9em] whitespace-nowrap">{'<%= icon "heart" %>'}</code>. SVG
-            direto no HTML, sem fonte de ícones e sem JavaScript.
+        <section className="grid items-center gap-10 py-12 md:py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
+          <div className="flex flex-col items-start gap-6">
+            <p className="text-muted-foreground font-mono text-xs">gem icon_is · Ruby 3.1+ · Rails, Phlex, ViewComponent</p>
+            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-[3.4rem] lg:leading-[1.05]">
+              Ícones e logos no seu HTML com uma linha de Ruby.
+            </h1>
+            <p className="text-muted-foreground max-w-xl text-lg text-pretty">
+              {iconCount ? formatNumber(iconCount) : "Milhares de"} ícones de Lucide, Heroicons e Tabler e{" "}
+              {brandCount ? formatNumber(brandCount) : "milhares de"} logos de marcas, como SVG inline. Sem fonte de ícones, sem JavaScript e sem
+              CDN.
+            </p>
+            <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
+              <CodeBlock code="bundle add icon_is" className="w-full sm:w-64" />
+              <Button asChild size="lg">
+                <a href={href("docs/")}>Ler a documentação</a>
+              </Button>
+            </div>
+          </div>
+          <LiveHelper data={data} />
+        </section>
+
+        <section aria-labelledby="acervo" className="py-10 md:py-14">
+          <h2 id="acervo" className="mb-2 text-2xl font-semibold tracking-tight">Dois acervos, o mesmo helper</h2>
+          <p className="text-muted-foreground mb-8 max-w-2xl">
+            Escolha o conjunto com <code className="bg-muted text-foreground rounded px-1 py-0.5 font-mono text-[0.9em]">set:</code>. Na galeria, clique em
+            qualquer um para copiar o código.
           </p>
-          <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
-            <CodeBlock code="bundle add icon_is" className="w-full sm:w-72" />
-            <Button asChild size="lg">
-              <a href="docs/">Ler a documentação</a>
-            </Button>
+          <div className="grid gap-4 md:grid-cols-2">
+            {data ? (
+              <>
+                <CollectionCard data={data} kind="icons" />
+                <CollectionCard data={data} kind="brands" />
+              </>
+            ) : (
+              <>
+                <div className="bg-muted/40 h-80 animate-pulse rounded-xl border" />
+                <div className="bg-muted/40 h-80 animate-pulse rounded-xl border" />
+              </>
+            )}
           </div>
         </section>
 
-        <section aria-label="Ícones" className="space-y-4">
-          <div className="bg-background/95 sticky top-14 z-30 -mx-4 flex flex-col gap-3 border-b px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:flex-row lg:items-center">
-            <div className="relative w-full lg:max-w-sm">
-              <SearchIcon className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-              <Input
-                ref={inputRef}
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Filtrar por nome ou tag…"
-                aria-label="Filtrar ícones"
-                className="pl-9"
-              />
+        <section aria-labelledby="no-codigo" className="py-10 md:py-14">
+          <h2 id="no-codigo" className="mb-2 text-2xl font-semibold tracking-tight">Do jeito que você já escreve views</h2>
+          <p className="text-muted-foreground mb-8 max-w-2xl">
+            Os exemplos abaixo foram gerados pela própria gem. Abra “HTML gerado” para ver o que vai para o navegador.
+          </p>
+          <ExamplesContext.Provider value={examples}>
+            <div className="divide-y border-y">
+              {DEMOS.map(([id, title, text]) => (
+                <div key={id} className="grid gap-4 py-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-12">
+                  <div className="space-y-2 lg:pt-12">
+                    <h3 className="font-semibold">{title}</h3>
+                    <p className="text-muted-foreground text-sm text-pretty">{text}</p>
+                  </div>
+                  <div className="[&>div]:my-0">
+                    <Example id={id} />
+                  </div>
+                </div>
+              ))}
             </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Tabs value={state.set || "all"} onValueChange={selectSet}>
-                <TabsList>
-                  <TabsTrigger value="all">Todos</TabsTrigger>
-                  {data && [...data.sets.values()].map((s) => (
-                    <TabsTrigger key={s.id} value={s.id}>{s.label.replace(" Icons", "")}</TabsTrigger>
-                  ))}
-                </TabsList>
-              </Tabs>
-              {currentSet && currentSet.variants.length > 1 && (
-                <ToggleGroup
-                  type="single"
-                  value={state.variant}
-                  onValueChange={(v) => v && setState((s) => ({ ...s, variant: v }))}
-                  aria-label="Variante"
-                >
-                  {currentSet.variants.map((v) => (
-                    <ToggleGroupItem key={v} value={v} className="h-8 font-mono text-xs">
-                      {v}
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
-              )}
-            </div>
-            <p className="text-muted-foreground text-sm lg:ml-auto" aria-live="polite">
-              {data ? `${formatNumber(results.length)} ${results.length === 1 ? "ícone" : "ícones"}` : error ? "" : "Carregando ícones…"}
-            </p>
+          </ExamplesContext.Provider>
+        </section>
+
+        <section aria-labelledby="por-que" className="py-10 md:py-14">
+          <h2 id="por-que" className="mb-8 text-2xl font-semibold tracking-tight">Por que SVG inline</h2>
+          <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+            {FACTS.map(([title, text, glyph, slug]) => (
+              <div key={title} className="flex gap-4">
+                <span className="bg-muted grid size-9 shrink-0 place-items-center rounded-lg">
+                  <IconGlyph icon={{ name: glyph, set: "lucide", variant: "outline", tags: [] }} className="size-[18px]" />
+                </span>
+                <div className="space-y-1">
+                  <dt className="font-medium">
+                    <a href={href(docHref(slug))} className="hover:underline hover:underline-offset-4">{title}</a>
+                  </dt>
+                  <dd className="text-muted-foreground text-sm text-pretty">{text}</dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section className="bg-muted/40 mt-6 flex flex-col items-start gap-6 rounded-2xl border px-6 py-10 sm:px-10 md:flex-row md:items-center md:justify-between">
+          <div className="space-y-2">
+            <h2 className="text-2xl font-semibold tracking-tight">Comece em um minuto</h2>
+            <p className="text-muted-foreground">Adicione a gem, reinicie o servidor e escreva o primeiro ícone.</p>
           </div>
-
-          {error && (
-            <p className="text-muted-foreground py-16 text-center">Não foi possível carregar a lista de ícones. Recarregue a página.</p>
-          )}
-
-          {data && results.length === 0 && (
-            <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed py-16 text-center">
-              <p className="font-medium">Nenhum ícone encontrado para “{state.q}”.</p>
-              <p className="text-muted-foreground text-sm">Os nomes são em inglês. Tente outro termo ou busque em todos os conjuntos.</p>
-              {state.set && (
-                <Button variant="outline" size="sm" onClick={() => selectSet("all")}>Buscar em todos os conjuntos</Button>
-              )}
-            </div>
-          )}
-
-          {data && results.length > 0 && <IconGrid icons={results} data={data} showSet={!state.set} onSelect={setSelected} />}
+          <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center md:w-auto">
+            <CodeBlock code="bundle add icon_is" className="w-full sm:w-64" />
+            <Button asChild variant="outline" size="lg">
+              <a href={href(docHref("instalacao"))}>Instalação</a>
+            </Button>
+          </div>
         </section>
       </main>
 
       <SiteFooter />
-
-      {data && <IconSheet icon={selected} data={data} onOpenChange={(open) => !open && setSelected(null)} />}
-      <CommandSearch open={cmdOpen} onOpenChange={setCmdOpen} data={data} onSelect={setSelected} />
+      <CommandSearch open={cmdOpen} onOpenChange={setCmdOpen} data={data} onSelect={(icon) => data && (location.href = href(iconLink(icon, data)))} />
     </div>
   )
 }

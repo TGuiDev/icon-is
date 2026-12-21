@@ -6,7 +6,7 @@ import { DOC_CONTENT } from "@/docs/content"
 import { DocsLayout } from "@/docs/layout"
 import { DOC_PAGES } from "@/docs/pages"
 import { ExamplesContext } from "@/docs/ui"
-import { loadExamples, loadIconData, type Example, type Icon, type IconData } from "@/lib/data"
+import { iconLink, loadExamples, loadIconData, type Example, type Icon, type IconData } from "@/lib/data"
 import { href } from "@/lib/paths"
 
 export function DocsPage({ slug }: { slug: string }) {
@@ -27,7 +27,7 @@ export function DocsPage({ slug }: { slug: string }) {
   }, [examples])
 
   const openIcon = (icon: Icon) => {
-    location.href = href(`?q=${encodeURIComponent(icon.name)}&icon=${icon.set}/${icon.variant}/${icon.name}`)
+    if (data) location.href = href(iconLink(icon, data))
   }
   const Content = DOC_CONTENT[page.slug]
 

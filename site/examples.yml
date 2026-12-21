@@ -270,3 +270,41 @@ sets-tabler:
       <%= icon "cloud", set: :tabler, variant: :filled %>
       <%= icon "lock", set: :tabler, variant: :filled %>
     </div>
+
+brands-color:
+  lang: erb
+  code: |
+    <div class="flex flex-wrap items-center gap-6">
+      <%= icon "ruby", set: :thesvg, size: 32 %>
+      <%= icon "ruby-on-rails", set: :thesvg, size: 32 %>
+      <%= icon "postgresql", set: :thesvg, size: 32 %>
+      <%= icon "redis", set: :thesvg, size: 32 %>
+      <%= icon "docker", set: :thesvg, size: 32 %>
+      <%= icon "stripe", set: :thesvg, size: 32 %>
+    </div>
+
+brands-mono:
+  lang: erb
+  code: |
+    <div class="flex flex-wrap items-center gap-6 text-zinc-500">
+      <%= icon "github", set: :thesvg, variant: :mono, size: 28 %>
+      <%= icon "figma", set: :thesvg, variant: :mono, size: 28 %>
+      <%= icon "vercel", set: :thesvg, variant: :mono, size: 28 %>
+      <%= icon "discord", set: :thesvg, variant: :mono, size: 28, class: "text-indigo-500" %>
+    </div>
+
+brands-login:
+  lang: erb
+  code: |
+    <%= button_to "/auth/github", class: "inline-flex items-center gap-2 rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white" do %>
+      <%= icon "github", set: :thesvg, variant: :mono, size: 18 %>
+      Entrar com GitHub
+    <% end %>
+
+brands-query:
+  lang: ruby
+  code: |
+    IconIs.icons(set: :thesvg).size # =>
+    IconIs.exists?("github", set: :thesvg, variant: :mono) # =>
+    IconIs.exists?("slack", set: :thesvg, variant: :mono) # =>
+    IconIs.svg("githb", set: :thesvg) # !>

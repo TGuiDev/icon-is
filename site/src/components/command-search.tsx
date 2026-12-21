@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react"
 
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
-import { IconGlyph } from "@/components/icon-glyph"
+import { IconGlyph, isColored } from "@/components/icon-glyph"
 import { FileTextIcon } from "lucide-react"
 
 import { DOC_PAGES, docHref } from "@/docs/pages"
-import { searchIcons, type Icon, type IconData } from "@/lib/data"
+import { displayName, searchIcons, type Icon, type IconData, type Kind } from "@/lib/data"
 import { href } from "@/lib/paths"
 
 export function CommandSearch({
@@ -29,14 +29,15 @@ export function CommandSearch({
     return DOC_PAGES.filter((p) => !q || p.title.toLowerCase().includes(q) || p.group.toLowerCase().includes(q)).slice(0, q ? 5 : 6)
   }, [query])
 
-  const results = useMemo(() => {
+  const groups = useMemo(() => {
     if (!data || !query.trim()) return []
-    return searchIcons(data, query, "", "", 40)
+    const kinds: [Kind, string][] = [["icons", "Ícones"], ["brands", "Marcas"]]
+    return kinds.map(([kind, heading]) => ({ kind, heading, icons: searchIcons(data, query, "", "", 24, kind) })).filter((g) => g.icons.length > 0)
   }, [data, query])
 
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange} shouldFilter={false} title="Buscar ícones">
-      <CommandInput placeholder="Buscar ícones ou páginas da documentação…" value={query} onValueChange={setQuery} />
+    <CommandDialog open={open} onOpenChange={onOpenChange} shouldFilter={false} title="Buscar ícones e marcas">
+      <CommandInput placeholder="Buscar ícones, marcas ou páginas da documentação…" value={query} onValueChange={setQuery} />
       <CommandList>
         {query.trim() && <CommandEmpty>Nada encontrado.</CommandEmpty>}
         {pages.length > 0 && (
@@ -50,24 +51,25 @@ export function CommandSearch({
             ))}
           </CommandGroup>
         )}
-        {results.length > 0 && (
-          <CommandGroup heading="Ícones">
-            {results.map((icon) => (
-              <CommandItem
-                key={`${icon.set}/${icon.variant}/${icon.name}`}
-                value={`${icon.set}/${icon.variant}/${icon.name}`}
-                onSelect={() => {
-                  onOpenChange(false)
-                  onSelect(icon)
-                }}
-              >
-                <IconGlyph icon={icon} className="size-4" />
-                <span className="font-mono">{icon.name}</span>
-                <span className="text-muted-foreground ml-auto text-xs">{data?.sets.get(icon.set)?.label}</span>
-              </CommandItem>
-            ))}
-          </CommandGroup>
-        )}
+        {data &&
+          groups.map((group) => (
+            <CommandGroup key={group.kind} heading={group.heading}>
+              {group.icons.map((icon) => (
+                <CommandItem
+                  key={`${icon.set}/${icon.variant}/${icon.name}`}
+                  value={`${icon.set}/${icon.variant}/${icon.name}`}
+                  onSelect={() => {
+                    onOpenChange(false)
+                    onSelect(icon)
+                  }}
+                >
+                  <IconGlyph icon={icon} data={data} colored={isColored(icon, group.kind)} className="size-4" />
+                  <span className={group.kind === "icons" ? "font-mono" : undefined}>{displayName(icon, data)}</span>
+                  <span className="text-muted-foreground ml-auto text-xs">{data.sets.get(icon.set)?.label}</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          ))}
       </CommandList>
     </CommandDialog>
   )

@@ -37,6 +37,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: path.resolve(dir, "index.html"),
+        icones: path.resolve(dir, "icones.html"),
+        marcas: path.resolve(dir, "marcas.html"),
         ...writeDocShells(),
       },
     },

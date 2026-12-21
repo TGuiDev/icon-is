@@ -1,4 +1,4 @@
-import { DownloadIcon } from "lucide-react"
+import { DownloadIcon, ExternalLinkIcon } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import { Badge } from "@/components/ui/badge"
@@ -8,7 +8,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Slider } from "@/components/ui/slider"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CodeBlock } from "@/components/code-block"
-import { helperFor, iconPath, type Icon, type IconData } from "@/lib/data"
+import { brandMeta, helperFor, iconPath, type Icon, type IconData } from "@/lib/data"
 import { assetUrl, href } from "@/lib/paths"
 
 function sized(svg: string, size: number) {
@@ -37,6 +37,7 @@ export function IconSheet({ icon, data, onOpenChange }: { icon: Icon | null; dat
   }, [icon])
 
   const set = icon ? data.sets.get(icon.set) : undefined
+  const brand = icon ? brandMeta(icon, data) : undefined
 
   return (
     <Sheet open={!!icon} onOpenChange={onOpenChange}>
@@ -44,13 +45,17 @@ export function IconSheet({ icon, data, onOpenChange }: { icon: Icon | null; dat
         {icon && set && (
           <>
             <SheetHeader className="p-6 pb-4">
-              <SheetTitle className="font-mono text-lg">{icon.name}</SheetTitle>
+              <SheetTitle className={brand ? "text-lg" : "font-mono text-lg"}>{brand ? brand[0] : icon.name}</SheetTitle>
               <SheetDescription className="flex flex-wrap items-center gap-1.5">
                 <Badge variant="secondary">{set.label}</Badge>
                 <Badge variant="outline" className="font-mono">:{icon.variant}</Badge>
-                <a href={href(`icons/${icon.set}/LICENSE`)} className="hover:text-foreground text-xs underline underline-offset-4">
-                  licença {set.license}
-                </a>
+                {brand ? (
+                  <span className="text-xs">licença {brand[2]}</span>
+                ) : (
+                  <a href={href(`icons/${icon.set}/LICENSE`)} className="hover:text-foreground text-xs underline underline-offset-4">
+                    licença {set.license}
+                  </a>
+                )}
               </SheetDescription>
             </SheetHeader>
 
@@ -75,6 +80,32 @@ export function IconSheet({ icon, data, onOpenChange }: { icon: Icon | null; dat
                 <Slider min={16} max={96} step={4} value={[size]} onValueChange={([v]) => setSize(v)} />
               </div>
 
+              {brand && (
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+                  <dt className="text-muted-foreground">Nome no código</dt>
+                  <dd className="font-mono">{icon.name}</dd>
+                  {brand[1] && (
+                    <>
+                      <dt className="text-muted-foreground">Cor da marca</dt>
+                      <dd className="flex items-center gap-2 font-mono">
+                        <span className="size-3.5 rounded-sm border" style={{ background: `#${brand[1]}` }} />#{brand[1].toUpperCase()}
+                      </dd>
+                    </>
+                  )}
+                  {/^https?:\/\//.test(brand[3]) && (
+                    <>
+                      <dt className="text-muted-foreground">Site</dt>
+                      <dd className="truncate">
+                        <a href={brand[3]} className="inline-flex items-center gap-1 underline underline-offset-4" rel="noopener noreferrer">
+                          {brand[3].replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+                          <ExternalLinkIcon className="size-3" />
+                        </a>
+                      </dd>
+                    </>
+                  )}
+                </dl>
+              )}
+
               <Separator />
 
               <Tabs defaultValue="erb">
@@ -95,6 +126,12 @@ export function IconSheet({ icon, data, onOpenChange }: { icon: Icon | null; dat
                   <DownloadIcon /> Baixar SVG
                 </a>
               </Button>
+
+              {brand && (
+                <p className="text-muted-foreground text-xs">
+                  O logo é marca registrada de {brand[0]}. Use para indicar o produto, sem alterar o desenho e sem sugerir que a marca apoia o seu projeto.
+                </p>
+              )}
 
               {icon.tags.length > 0 && (
                 <div className="space-y-2">

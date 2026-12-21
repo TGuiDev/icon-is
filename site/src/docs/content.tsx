@@ -13,8 +13,9 @@ function Introducao({ data }: Ctx) {
       <Example id="intro-hero" />
       <P>
         A <strong>icon_is</strong> é uma gem que coloca ícones de <A href="https://lucide.dev">Lucide</A>,{" "}
-        <A href="https://heroicons.com">Heroicons</A> e <A href="https://tabler.io/icons">Tabler</A> no seu HTML como SVG inline.
-        São {data ? formatNumber(data.icons.length) : "milhares de"} ícones, todos dentro da gem.
+        <A href="https://heroicons.com">Heroicons</A> e <A href="https://tabler.io/icons">Tabler</A>, e logos de marcas do{" "}
+        <A href="https://thesvg.org">theSVG</A>, no seu HTML como SVG inline. São {data ? formatNumber(data.icons.length) : "milhares de"} SVGs,
+        todos dentro da gem.
       </P>
       <H2 id="por-que">Por que SVG inline</H2>
       <UL>
@@ -27,7 +28,7 @@ function Introducao({ data }: Ctx) {
       <UL>
         <li><A href={doc("instalacao")}>Instalação</A>: adicione a gem ao projeto.</li>
         <li><A href={doc("uso-basico")}>Uso básico</A>: o helper <C>icon</C> e os conjuntos.</li>
-        <li><A href={href()}>Galeria de ícones</A>: busque um ícone e copie o código.</li>
+        <li><A href={href("icones.html")}>Galeria de ícones</A> e <A href={href("marcas.html")}>galeria de marcas</A>: busque e copie o código.</li>
       </UL>
     </>
   )
@@ -79,7 +80,7 @@ function UsoBasico() {
       </P>
       <Example id="basic-names" />
       <Callout>
-        Não sabe o nome? Use a <A href={href()}>galeria</A> ou aperte <C>⌘K</C> em qualquer página para buscar pelo nome ou por tags,
+        Não sabe o nome? Use a <A href={href("icones.html")}>galeria</A> ou aperte <C>⌘K</C> em qualquer página para buscar pelo nome ou por tags,
         como “love” ou “arrow”.
       </Callout>
       <H2 id="opcoes">Todas as opções</H2>
@@ -135,8 +136,10 @@ function Variantes() {
           [<C>:lucide</C>, <C>:outline</C>, <C>:outline</C>],
           [<C>:heroicons</C>, <><C>:outline</C> <C>:solid</C> <C>:mini</C> <C>:micro</C></>, <C>:outline</C>],
           [<C>:tabler</C>, <><C>:outline</C> <C>:filled</C></>, <C>:outline</C>],
+          [<C>:thesvg</C>, <><C>:color</C> <C>:mono</C> <C>:light</C> <C>:dark</C></>, <C>:color</C>],
         ]}
       />
+      <P>As variantes dos logos de marca estão em <A href={doc("marcas")}>Logos de marcas</A>.</P>
       <H2 id="heroicons">Heroicons</H2>
       <P>
         <C>:outline</C> e <C>:solid</C> são desenhados para 24px. <C>:mini</C> é preenchido e desenhado para 20px, e <C>:micro</C> para
@@ -246,6 +249,54 @@ end`} />
       <Code code="IconIs.configure { |c| c.default_set = :tabler }" />
       <Example id="config-default-set" />
       <P>O comportamento de <C>on_missing</C> está em <A href={doc("icone-inexistente")}>Ícone inexistente</A>.</P>
+    </>
+  )
+}
+
+function Marcas() {
+  return (
+    <>
+      <P>
+        O conjunto <C>:thesvg</C> traz logos de empresas, produtos e projetos open source, do <A href="https://thesvg.org">theSVG</A>. Use o
+        mesmo helper, com <C>set: :thesvg</C>:
+      </P>
+      <Example id="brands-color" />
+      <P>
+        O nome é o mesmo do theSVG, em minúsculas e com hífens: <C>"ruby-on-rails"</C>, <C>"postgresql"</C>. Procure na{" "}
+        <A href={href("marcas.html")}>galeria de marcas</A> ou com <C>⌘K</C>.
+      </P>
+      <H2 id="variantes">Variantes</H2>
+      <Table
+        head={["Variante", "O que é", "Marcas"]}
+        rows={[
+          [<C>:color</C>, "O logo nas cores da marca. É o padrão.", "quase todas"],
+          [<C>:mono</C>, <>Uma cor só, que segue a cor do texto (<C>currentColor</C>).</>, "cerca de 60%"],
+          [<C>:light</C>, "Versão feita para fundo claro.", "poucas"],
+          [<C>:dark</C>, "Versão feita para fundo escuro.", "poucas"],
+        ]}
+      />
+      <H2 id="uma-cor">Em uma cor só</H2>
+      <P>
+        Com <C>variant: :mono</C>, o logo pega a cor do texto, como os outros ícones. Fica bom em rodapés, listas de integrações e
+        botões:
+      </P>
+      <Example id="brands-mono" />
+      <Example id="brands-login" />
+      <Callout kind="warning" title="Nem toda marca tem todas as variantes">
+        Antes de usar <C>:mono</C>, <C>:light</C> ou <C>:dark</C>, confira na galeria ou com <C>IconIs.exists?</C>. Pedir uma variante
+        que a marca não tem levanta <C>IconIs::IconNotFound</C>.
+      </Callout>
+      <Example id="brands-query" />
+      <H2 id="licencas">Licenças e uso de marcas</H2>
+      <P>
+        Cada logo tem a sua licença, que aparece na galeria e fica em <C>icons/thesvg/meta.json</C> dentro da gem. Só entram logos com
+        licença aberta (como CC0, MIT, Apache e CC-BY). Os marcados no theSVG como “Trademark”, “Proprietary”, “Unknown”, não comerciais
+        ou sem derivados ficaram de fora.
+      </P>
+      <P>
+        A licença cobre o arquivo SVG. O logo continua sendo uma marca registrada: use-o para indicar o produto (um botão “Entrar com
+        GitHub”, uma lista de integrações), sem alterar o desenho e sem dar a entender que a marca apoia o seu projeto.
+      </P>
     </>
   )
 }
@@ -498,10 +549,15 @@ function Conjuntos({ data }: Ctx) {
       <H2 id="tabler">Tabler</H2>
       <P>O maior dos três, com contorno e preenchido.</P>
       <Example id="sets-tabler" />
+      <H2 id="thesvg">theSVG</H2>
+      <P>
+        Logos de marcas, em cor e em uma cor só. Veja <A href={doc("marcas")}>Logos de marcas</A>.
+      </P>
+      <Example id="brands-color" />
       <H2 id="licencas">Licenças</H2>
       <P>
-        Os ícones mantêm as licenças dos autores, e os arquivos de licença vão junto na gem, em <C>{"icons/<conjunto>/LICENSE"}</C>. A
-        gem em si é MIT.
+        Os ícones mantêm as licenças dos autores, e os arquivos de licença vão junto na gem, em <C>{"icons/<conjunto>/LICENSE"}</C>. No
+        theSVG, cada logo tem a sua licença, listada em <C>icons/thesvg/meta.json</C>. A gem em si é MIT.
       </P>
     </>
   )
@@ -527,13 +583,16 @@ function AtualizarIcones() {
       <UL>
         <li>baixa o pacote do npm;</li>
         <li>padroniza cada SVG (remove largura, altura, classes e comentários);</li>
-        <li>recusa SVGs com script, eventos <C>on*</C>, links ou estilos;</li>
+        <li>transforma estilos inline em atributos e põe o nome do ícone na frente de cada <C>id</C>;</li>
+        <li>recusa SVGs com script, eventos <C>on*</C>, imagens, links externos ou folhas de estilo;</li>
+        <li>no theSVG, só aceita logos com licença da lista em <C>icons.yml</C>;</li>
         <li>regrava <C>{"icons/<conjunto>/"}</C> com o <C>manifest.json</C> e a licença;</li>
         <li>mostra quantos ícones entraram e saíram.</li>
       </UL>
       <Code code={`lucide      2524 icons  (+0 / -0)
 heroicons   1288 icons  (+0 / -0)
-tabler      7095 icons  (+0 / -0)`} />
+tabler      7095 icons  (+0 / -0)
+thesvg     10000 icons  (+0 / -0)  317 ignorados (SVG inseguro)`} />
       <H2 id="site">O site</H2>
       <P>
         O site é gerado dos mesmos arquivos. Os exemplos desta documentação ficam em <C>site/examples.yml</C> e são renderizados pela
@@ -551,6 +610,7 @@ export const DOC_CONTENT: Record<string, (ctx: Ctx) => React.ReactNode> = {
   "uso-basico": UsoBasico,
   "tamanho-e-cor": TamanhoECor,
   variantes: Variantes,
+  marcas: Marcas,
   acessibilidade: Acessibilidade,
   "classes-e-atributos": ClassesEAtributos,
   configuracao: Configuracao,
