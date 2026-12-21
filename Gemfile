@@ -6,5 +6,6 @@ gemspec
 
 gem "actionview", ">= 7.0"
 gem "minitest", "~> 5.20"
+gem "railties", ">= 7.0"
 gem "rake", "~> 13.0"
 gem "rexml", "~> 3.2"
