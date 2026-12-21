@@ -17,7 +17,9 @@ namespace :icons do
     result = IconSync.new(config_path: File.expand_path("icons.yml", __dir__),
                           out_dir: File.expand_path("icons", __dir__)).run
     result.each do |set, r|
-      puts format("%-10s %5d icons  (+%d / -%d)", set, r[:total], r[:added], r[:removed])
+      line = format("%-10s %5d icons  (+%d / -%d)", set, r[:total], r[:added], r[:removed])
+      line += format("  %d ignorados (SVG inseguro)", r[:skipped]) if r[:skipped].positive?
+      puts line
     end
   end
 end

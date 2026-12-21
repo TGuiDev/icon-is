@@ -25,3 +25,21 @@ tabler:
   default_variant: outline
   variants: { outline: icons/outline, filled: icons/filled }
   tags: { file: icons.json, format: tabler }
+thesvg:
+  label: theSVG
+  kind: brands
+  package: "@thesvg/icons"
+  version: 4.1.7
+  license: MIT
+  homepage: https://thesvg.org
+  format: thesvg
+  default_variant: color
+  variants: { color: default, mono: mono, light: light, dark: dark }
+  current_color: [mono]
+  skip_unsafe: true
+  # Só entram marcas com licença aberta. Logos marcados como "Trademark",
+  # "Proprietary", "Fair Use", "Unknown", não comerciais (NC), sem derivados (ND)
+  # ou GPL ficam de fora. CC-BY-SA entra: o SVG continua sob a licença dele (veja meta.json).
+  licenses: [CC0-1.0, MIT, Apache-2.0, ISC, BSD-2-Clause, BSD-3-Clause, Unlicense, PD, MPL-2.0,
+             CC-BY-2.0, CC-BY-2.5, CC-BY-3.0, CC-BY-4.0, CC-BY-SA-2.5, CC-BY-SA-3.0, CC-BY-SA-4.0]
+  license_prefixes: ["Public domain"]

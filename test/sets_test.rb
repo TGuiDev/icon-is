@@ -20,6 +20,29 @@ class SetsTest < Minitest::Test
     assert_includes IconIs.svg("bell", set: :tabler, variant: :filled), "<svg"
   end
 
+  def test_brand_set
+    set = IconIs.set(:thesvg)
+    assert_equal %i[color mono light dark], set.variants
+    assert_equal :color, set.default_variant
+    assert_equal "brands", set.manifest["kind"]
+    assert_operator IconIs.icons(set: :thesvg).size, :>, 5000
+    assert_includes IconIs.svg("github", set: :thesvg, variant: :mono), 'fill="currentColor"'
+    meta = JSON.parse(set.path.join("meta.json").read(encoding: "UTF-8"))
+    assert_equal "GitHub", meta.fetch("github")[0]
+  end
+
+  def test_brand_svgs_are_safe_and_ids_are_unique_per_icon
+    dir = IconIs.set(:thesvg).path
+    Dir[dir.join("*/*.svg").to_s].each do |file|
+      svg = File.read(file, encoding: "UTF-8")
+      refute_match(/<(script|style|image|foreignObject)|\son\w+=|javascript:|href="(?!#)/i, svg, file)
+      variant, name = file.split("/").last(2)
+      svg.scan(/\sid="([^"]+)"/).flatten.each do |id|
+        assert id.start_with?("thesvg-#{variant}-#{name.delete_suffix('.svg')}-"), "#{file}: id #{id}"
+      end
+    end
+  end
+
   def test_counts
     assert_operator IconIs.icons(set: :lucide).size, :>, 1000
     assert_operator IconIs.icons(set: :tabler).size, :>, 5000

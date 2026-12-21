@@ -71,7 +71,7 @@ class IconSyncTest < Minitest::Test
       result = IconSync.new(config_path: config, out_dir: out, fetcher: fetcher).run
 
       assert_equal [["lucide-static", "9.9.9"]], calls
-      assert_equal({ "lucide" => { added: 1, removed: 1, total: 2 } }, result)
+      assert_equal({ "lucide" => { added: 1, removed: 1, total: 2, skipped: 0 } }, result)
       assert File.exist?(File.join(out, "lucide/outline/heart.svg"))
       refute File.exist?(File.join(out, "lucide/outline/old.svg"))
       assert_equal "ISC License text", File.read(File.join(out, "lucide/LICENSE"))
@@ -94,8 +94,13 @@ class IconSyncTest < Minitest::Test
       '<path d="M1 1" onclick="alert(1)"/>',
       '<foreignObject><div/></foreignObject>',
       '<a href="javascript:alert(1)"><path d="M1 1"/></a>',
-      '<path d="M1 1" style="fill:red"/>',
-      '<use href="#x"/>'
+      '<path d="M1 1" style="fill:url(https://evil.test/x)"/>',
+      '<path d="M1 1" style="behavior:url(x.htc)"/>',
+      '<path d="M1 1" fill="url(https://evil.test/x)"/>',
+      '<use href="https://evil.test/a.svg#x"/>',
+      '<image href="x.png"/>',
+      '<style>path{fill:red}</style>',
+      '<animate attributeName="fill"/>'
     ].each do |inner|
       assert_raises(IconSync::UnsafeSvg, inner) { IconSync.normalize_svg(format(base, inner)) }
     end
@@ -108,12 +113,111 @@ class IconSyncTest < Minitest::Test
     assert_equal svg, IconSync.normalize_svg(svg)
   end
 
+  def test_inline_style_becomes_attributes
+    src = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' \
+          '<path d="M1 1" style="fill:#fff; fill-opacity: .5;enable-background:new"/></svg>'
+    assert_equal '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M1 1" fill="#fff" fill-opacity=".5"/></svg>',
+                 IconSync.normalize_svg(src)
+  end
+
+  def test_prefixes_ids_and_their_references
+    src = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">' \
+          '<title>Brand</title><defs><linearGradient id="a"><stop offset="0"/></linearGradient>' \
+          '<path id="p" d="M1 1"/></defs><use xlink:href="#p" fill="url(#a)"/></svg>'
+    out = IconSync.normalize_svg(src, id_prefix: "thesvg-color-x-")
+    assert_equal '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs>' \
+                 '<linearGradient id="thesvg-color-x-a"><stop offset="0"/></linearGradient>' \
+                 '<path id="thesvg-color-x-p" d="M1 1"/></defs><use href="#thesvg-color-x-p" fill="url(#thesvg-color-x-a)"/></svg>',
+                 out
+  end
+
+  def test_current_color_only_when_root_has_no_fill
+    assert_includes IconSync.normalize_svg('<svg viewBox="0 0 1 1"><path d="M1 1"/></svg>', current_color: true), 'fill="currentColor"'
+    assert_includes IconSync.normalize_svg('<svg viewBox="0 0 1 1" fill="#000"><path d="M1 1"/></svg>', current_color: true), 'fill="#000"'
+  end
+
+  def test_parse_thesvg_module
+    brand = IconSync.parse_thesvg_module(thesvg_module("acme", "CC0-1.0"))
+    assert_equal "acme", brand["slug"]
+    assert_equal "Acme", brand["title"]
+    assert_equal ["DevTool"], brand["categories"]
+    assert_equal %w[default mono], brand["variants"].keys
+    assert_nil IconSync.parse_thesvg_module("export * from './_icon.js';")
+    assert_nil IconSync.parse_thesvg_module(thesvg_module("x", "MIT").sub("<path", "<path data-x=\"${evil}\""))
+  end
+
+  def test_run_thesvg_filters_licenses_and_skips_unsafe
+    Dir.mktmpdir do |dir|
+      config = File.join(dir, "icons.yml")
+      File.write(config, <<~YAML)
+        thesvg:
+          label: theSVG
+          kind: brands
+          package: "@thesvg/icons"
+          version: 1.0.0
+          license: MIT
+          format: thesvg
+          default_variant: color
+          variants: { color: default, mono: mono }
+          current_color: [mono]
+          skip_unsafe: true
+          licenses: [CC0-1.0]
+          license_prefixes: ["Public domain"]
+      YAML
+      tgz = build_tgz(
+        "package/dist/acme.js" => thesvg_module("acme", "CC0-1.0"),
+        "package/dist/pd.js" => thesvg_module("pd", "Public domain (logo not eligible for copyright)."),
+        "package/dist/closed.js" => thesvg_module("closed", "Trademark"),
+        "package/dist/bad.js" => thesvg_module("bad", "CC0-1.0").sub("<path", "<script>x</script><path"),
+        "package/dist/index.js" => "export * from './acme.js';",
+        "package/LICENSE" => "MIT"
+      )
+      out = File.join(dir, "icons")
+      result = IconSync.new(config_path: config, out_dir: out, fetcher: ->(*) { tgz }).run
+
+      # "bad" loses only its color version, which has a <script>.
+      assert_equal({ added: 4, removed: 0, total: 4, skipped: 1 }, result["thesvg"])
+      manifest = JSON.parse(File.read(File.join(out, "thesvg/manifest.json")))
+      assert_equal "brands", manifest["kind"]
+      assert_equal({ "color" => %w[acme pd], "mono" => %w[acme bad] }, manifest["variants"])
+      assert_equal %w[devtool], manifest["tags"]["acme"]
+      meta = JSON.parse(File.read(File.join(out, "thesvg/meta.json")))
+      assert_equal ["Acme", "FF0000", "CC0-1.0", "https://acme.test"], meta["acme"]
+      refute meta.key?("closed")
+      assert_includes File.read(File.join(out, "thesvg/mono/acme.svg")), 'fill="currentColor"'
+      assert_includes File.read(File.join(out, "thesvg/color/acme.svg")), 'id="thesvg-color-acme-g"'
+    end
+  end
+
   def test_tabler_tags_format
     tags = IconSync.extract_tags('{"a-b":{"name":"a-b","tags":["x","y"]}}', "tabler")
     assert_equal({ "a-b" => %w[x y] }, tags)
   end
 
   private
+
+  def thesvg_module(slug, license)
+    title = slug.capitalize
+    color = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g"/></defs>' \
+            '<path fill="url(#g)" d="M1 1"/></svg>'
+    mono = '<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>T</title><path d="M2 2"/></svg>'
+    variants = slug == "pd" ? %(  "default": `#{color}`\n) : %(  "default": `#{color}`,\n  "mono": `#{mono}`\n)
+    <<~JS
+      // @thesvg/icons - #{title}
+      const variantSvgs = {
+      #{variants}};
+
+      export const slug = #{slug.to_json};
+      export const title = #{title.to_json};
+      export const hex = "FF0000";
+      export const categories = ["DevTool"];
+      export const aliases = [];
+      export const svg = variantSvgs["default"];
+      export const variants = variantSvgs;
+      export const license = #{license.to_json};
+      export const url = "https://acme.test";
+    JS
+  end
 
   def build_tgz(files)
     io = StringIO.new("".b)
