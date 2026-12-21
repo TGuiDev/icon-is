@@ -1,38 +1,25 @@
 # frozen_string_literal: true
 
-# Builds the static site into an output directory from the icons bundled with the gem.
+# Exports the data the site needs (icons.json, the SVGs and the set licenses)
+# from the icons bundled with the gem. The pages themselves are built by Vite
+# (see site/package.json); `rake site:build` runs both steps.
 
-require "cgi/escape"
 require "fileutils"
 require "json"
 require_relative "../lib/icon_is"
 
 class SiteBuilder
-  SRC = File.expand_path("src", __dir__)
+  PUBLIC = File.expand_path("public", __dir__)
 
-  def initialize(out_dir:)
+  def initialize(out_dir: PUBLIC)
     @out = out_dir
   end
 
   def build
-    FileUtils.mkdir_p(@out)
-    FileUtils.cp_r(File.join(SRC, "assets"), @out)
+    FileUtils.rm_rf([File.join(@out, "icons"), File.join(@out, "data")])
     copy_icons
-    data = build_data
     FileUtils.mkdir_p(File.join(@out, "data"))
-    File.write(File.join(@out, "data", "icons.json"), JSON.generate(data), encoding: "UTF-8")
-
-    vars = {
-      "VERSION" => IconIs::VERSION,
-      "COUNT" => format_number(data["icons"].size),
-      "SETS_TABLE" => sets_table(data)
-    }
-    %w[index.html docs.html].each do |page|
-      html = File.read(File.join(SRC, page), encoding: "UTF-8")
-      html = html.gsub(/\{\{(\w+)\}\}/) { vars.fetch(Regexp.last_match(1)) }
-      File.write(File.join(@out, page), html, encoding: "UTF-8")
-    end
-    File.write(File.join(@out, ".nojekyll"), "")
+    File.write(File.join(@out, "data", "icons.json"), JSON.generate(build_data), encoding: "UTF-8")
     @out
   end
 
@@ -69,25 +56,9 @@ class SiteBuilder
     end
     { "version" => IconIs::VERSION, "sets" => set_info, "icons" => icons }
   end
-
-  def sets_table(data)
-    counts = data["icons"].group_by { |i| i[1] }.transform_values(&:size)
-    rows = data["sets"].map do |s|
-      variants = s["variants"].map { |v| "<code>:#{v}</code>" }.join(" ")
-      <<~HTML.strip
-        <tr><td><a href="#{CGI.escapeHTML(s['homepage'].to_s)}">#{CGI.escapeHTML(s['label'])}</a></td><td><code>:#{s['id']}</code></td><td>#{variants}</td><td>#{format_number(counts[s['id']])}</td><td>#{s['version']}</td><td><a href="icons/#{s['id']}/LICENSE">#{s['license']}</a></td></tr>
-      HTML
-    end
-    rows.join("\n")
-  end
-
-  def format_number(n)
-    n.to_s.reverse.scan(/\d{1,3}/).join(".").reverse
-  end
 end
 
 if $PROGRAM_NAME == __FILE__
-  out = ARGV[0] || File.expand_path("../_site", __dir__)
-  SiteBuilder.new(out_dir: out).build
-  puts "Site gerado em #{out}"
+  out = SiteBuilder.new(out_dir: ARGV[0] || SiteBuilder::PUBLIC).build
+  puts "Dados do site gerados em #{out}"
 end

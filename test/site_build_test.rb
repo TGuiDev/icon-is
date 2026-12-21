@@ -6,21 +6,14 @@ require "json"
 require_relative "../site/build"
 
 class SiteBuildTest < Minitest::Test
-  def test_build_outputs_pages_data_and_icons
+  def test_exports_data_icons_and_licenses
     Dir.mktmpdir do |dir|
       SiteBuilder.new(out_dir: dir).build
 
-      %w[index.html docs.html assets/app.css assets/app.js assets/favicon.svg data/icons.json].each do |f|
-        assert File.exist?(File.join(dir, f)), "#{f} missing"
-      end
       assert File.exist?(File.join(dir, "icons/lucide/outline/heart.svg"))
       assert File.exist?(File.join(dir, "icons/heroicons/micro/home.svg"))
       %w[lucide heroicons tabler].each do |set|
         assert File.exist?(File.join(dir, "icons/#{set}/LICENSE")), "#{set} LICENSE missing from site"
-      end
-      %w[index.html docs.html].each do |page|
-        html = File.read(File.join(dir, page), encoding: "UTF-8")
-        assert_includes html, 'href="icons/lucide/LICENSE"', "#{page} must link the licenses"
       end
 
       data = JSON.parse(File.read(File.join(dir, "data/icons.json"), encoding: "UTF-8"))
@@ -37,12 +30,17 @@ class SiteBuildTest < Minitest::Test
       assert_equal "outline", heart[2]
       assert_kind_of Array, heart[3]
 
-      %w[index.html docs.html].each do |page|
-        html = File.read(File.join(dir, page), encoding: "UTF-8")
-        refute_includes html, "{{", "#{page} has unreplaced placeholders"
-        assert_includes html, IconIs::VERSION
-        assert_includes html, 'lang="pt-BR"'
-      end
+      refute File.exist?(File.join(dir, "index.html")), "HTML is built by Vite, not by SiteBuilder"
+    end
+  end
+
+  def test_rebuild_removes_stale_icons
+    Dir.mktmpdir do |dir|
+      stale = File.join(dir, "icons/lucide/outline/removed-icon.svg")
+      FileUtils.mkdir_p(File.dirname(stale))
+      File.write(stale, "<svg/>")
+      SiteBuilder.new(out_dir: dir).build
+      refute File.exist?(stale)
     end
   end
 end

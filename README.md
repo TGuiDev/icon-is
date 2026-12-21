@@ -97,7 +97,7 @@ As licenças originais vão junto na gem, em `icons/<conjunto>/LICENSE`.
 ```bash
 bundle install
 bundle exec rake            # testes
-bundle exec rake site:serve # gera o site e abre em http://localhost:8000
+bundle exec rake site:dev   # site em modo de desenvolvimento (precisa de Node 20+)
 ```
 
 ### Atualizar os ícones
@@ -112,7 +112,7 @@ O comando baixa o pacote do npm, padroniza os SVGs, regrava `icons/<conjunto>/` 
 
 ### Site
 
-O site fica em `site/` e é gerado a partir de `icons/` por `bundle exec rake site:build` (saída em `_site/`). Cada push na branch `main` publica o site no GitHub Pages pelo workflow `.github/workflows/pages.yml`. Para isso funcionar, ative o GitHub Pages no repositório com a origem "GitHub Actions" (Settings → Pages).
+O site fica em `site/`: é um app React com [shadcn/ui](https://ui.shadcn.com) e Tailwind, compilado pelo Vite. `bundle exec rake site:build` exporta os ícones e o `icons.json` para `site/public/` e compila o site em `_site/` (precisa de Node 20+). Cada push na branch `main` publica o site no GitHub Pages pelo workflow `.github/workflows/pages.yml`. Para isso funcionar, ative o GitHub Pages no repositório com a origem "GitHub Actions" (Settings → Pages).
 
 ## Licença
 

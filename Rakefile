@@ -23,13 +23,24 @@ namespace :icons do
 end
 
 namespace :site do
-  desc "Gera o site estático em _site/"
-  task :build do
+  site_dir = File.expand_path("site", __dir__)
+
+  desc "Gera os dados do site (ícones e icons.json) em site/public/"
+  task :data do
     require_relative "site/build"
-    out = File.expand_path("_site", __dir__)
-    FileUtils.rm_rf(out)
-    SiteBuilder.new(out_dir: out).build
-    puts "Site gerado em #{out}"
+    puts "Dados do site gerados em #{SiteBuilder.new.build}"
+  end
+
+  desc "Gera o site estático em _site/ (precisa de Node)"
+  task build: :data do
+    sh "npm ci", chdir: site_dir unless File.directory?(File.join(site_dir, "node_modules"))
+    sh "npm run build", chdir: site_dir
+  end
+
+  desc "Abre o site em modo de desenvolvimento (precisa de Node)"
+  task dev: :data do
+    sh "npm ci", chdir: site_dir unless File.directory?(File.join(site_dir, "node_modules"))
+    sh "npm run dev", chdir: site_dir
   end
 
   desc "Serve _site/ em http://localhost:8000"
