@@ -167,7 +167,7 @@ Atualizar um conjunto = mudar a versão em `icons.yml` e rodar o comando.
   variantes, erros e sugestões, helper Rails (com ActionView), sync (com
   tarball de fixture, sem rede).
 - GitHub Actions: testes em Ruby 3.1–3.3 + build do site.
-- README com instalação, uso e créditos/licenças dos conjuntos.
+- README (em português) com instalação, uso e créditos/licenças dos conjuntos.
 
 ## Deixado para quem constrói
 
@@ -175,11 +175,14 @@ Atualizar um conjunto = mudar a versão em `icons.yml` e rodar o comando.
 - Visual do site (seguir boas práticas de design; sem referência imposta).
 - Detalhes do script de deploy.
 
-## Decisões minhas (a confirmar)
+## Decisões tomadas
 
-- Nome da gem `icon_is` (do repositório `icon-is`); disponibilidade no
-  RubyGems não verificada daqui.
-- Idioma do site e da documentação: inglês (público global de Ruby).
+- Site, documentação e README em **português** (decisão do usuário).
+  Mensagens de erro e nomes no código da gem ficam em inglês (convenção Ruby).
+- Nome da gem `icon_is` (aprovado; disponibilidade no RubyGems a conferir).
+
+## Decisões minhas
+
 - Lucide como conjunto padrão.
 - `on_missing` padrão `:raise` em dev/test e `:warn` em produção.
 - Publicar no RubyGems fica com você; o projeto deixa tudo pronto
