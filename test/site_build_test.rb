@@ -30,6 +30,9 @@ class SiteBuildTest < Minitest::Test
       assert_equal "outline", heart[2]
       assert_kind_of Array, heart[3]
 
+      examples = JSON.parse(File.read(File.join(dir, "data/examples.json"), encoding: "UTF-8"))
+      assert_includes examples.fetch("basic-default").fetch("html"), "<svg"
+
       refute File.exist?(File.join(dir, "index.html")), "HTML is built by Vite, not by SiteBuilder"
     end
   end

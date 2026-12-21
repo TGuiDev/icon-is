@@ -1,0 +1,272 @@
+# Exemplos da documentação. A gem renderiza cada um no build do site:
+# a prévia e o "HTML gerado" mostram exatamente o que a icon_is produz.
+# erb: renderizado com ActionView e o helper `icon`.
+# ruby: linhas terminadas em "# =>" recebem o valor; "# !>" recebem o erro levantado.
+
+intro-hero:
+  lang: erb
+  code: |
+    <div class="flex items-center gap-6">
+      <%= icon "heart" %>
+      <%= icon "home", set: :heroicons %>
+      <%= icon "bell", set: :tabler, variant: :filled %>
+      <%= icon "rocket", size: 32 %>
+      <%= icon "sparkles", set: :heroicons, variant: :solid, size: 32 %>
+    </div>
+
+install-check:
+  lang: ruby
+  code: |
+    require "icon_is"
+
+    IconIs::VERSION # =>
+    IconIs.sets # =>
+    IconIs.svg("heart") # =>
+
+basic-default:
+  lang: erb
+  code: |
+    <%= icon "heart" %>
+
+basic-sets:
+  lang: erb
+  code: |
+    <div class="flex items-center gap-6">
+      <%= icon "user", set: :lucide %>
+      <%= icon "user", set: :heroicons %>
+      <%= icon "user", set: :tabler %>
+    </div>
+
+basic-names:
+  lang: erb
+  code: |
+    <div class="flex items-center gap-6">
+      <%= icon "arrow-right" %>
+      <%= icon :arrow_right %>
+      <%= icon "Arrow_Right" %>
+    </div>
+
+size-number:
+  lang: erb
+  code: |
+    <div class="flex items-end gap-6">
+      <%= icon "star", size: 16 %>
+      <%= icon "star", size: 24 %>
+      <%= icon "star", size: 32 %>
+      <%= icon "star", size: 48 %>
+    </div>
+
+size-em:
+  lang: erb
+  code: |
+    <p class="text-2xl font-semibold">
+      Favoritos <%= icon "star", size: "1em", class: "inline align-[-0.1em]" %>
+    </p>
+
+color-classes:
+  lang: erb
+  code: |
+    <div class="flex items-center gap-6">
+      <%= icon "heart", class: "text-red-500" %>
+      <%= icon "leaf", class: "text-emerald-500" %>
+      <%= icon "droplet", class: "text-sky-500" %>
+      <%= icon "sun", class: "text-amber-500" %>
+    </div>
+
+color-stroke:
+  lang: erb
+  code: |
+    <div class="flex items-center gap-6">
+      <%= icon "circle-check", size: 32, stroke_width: 1 %>
+      <%= icon "circle-check", size: 32, stroke_width: 1.5 %>
+      <%= icon "circle-check", size: 32 %>
+      <%= icon "circle-check", size: 32, stroke_width: 2.5 %>
+    </div>
+
+variants-heroicons:
+  lang: erb
+  code: |
+    <div class="flex items-center gap-6">
+      <%= icon "home", set: :heroicons %>
+      <%= icon "home", set: :heroicons, variant: :solid %>
+      <%= icon "home", set: :heroicons, variant: :mini, size: 20 %>
+      <%= icon "home", set: :heroicons, variant: :micro, size: 16 %>
+    </div>
+
+variants-tabler:
+  lang: erb
+  code: |
+    <div class="flex items-center gap-6">
+      <%= icon "bell", set: :tabler %>
+      <%= icon "bell", set: :tabler, variant: :filled %>
+    </div>
+
+a11y-decorative:
+  lang: erb
+  code: |
+    <button class="inline-flex items-center gap-2 rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white">
+      <%= icon "download", size: 16 %>
+      Baixar relatório
+    </button>
+
+a11y-title:
+  lang: erb
+  code: |
+    <%= icon "circle-alert", title: "Atenção", class: "text-amber-500" %>
+
+a11y-icon-button:
+  lang: erb
+  code: |
+    <button aria-label="Fechar" class="rounded-md border p-2">
+      <%= icon "x", size: 16 %>
+    </button>
+
+attrs-class-array:
+  lang: erb
+  code: |
+    <% ativo = true %>
+    <%= icon "bookmark", class: ["size-6", ("text-blue-500" if ativo)] %>
+
+attrs-class-hash:
+  lang: erb
+  code: |
+    <% ativo = false %>
+    <%= icon "bookmark", class: { "size-6" => true, "text-blue-500" => ativo } %>
+
+attrs-data:
+  lang: erb
+  code: |
+    <%= icon "menu", data: { action: "click->menu#toggle" }, aria: { controls: "menu" } %>
+
+attrs-other:
+  lang: erb
+  code: |
+    <%= icon "settings", id: "settings-icon", focusable: false %>
+
+config-default-class:
+  lang: erb
+  setup: |
+    IconIs.configure do |c|
+      c.default_class = "shrink-0"
+      c.default_size = 20
+    end
+  code: |
+    <%= icon "heart" %>
+    <%= icon "star", class: "text-amber-500" %>
+
+config-default-set:
+  lang: erb
+  setup: |
+    IconIs.configure { |c| c.default_set = :tabler }
+  code: |
+    <%= icon "heart" %>
+
+missing-raise:
+  lang: ruby
+  code: |
+    IconIs.svg("hart") # !>
+    IconIs.svg("heart", set: :lucide, variant: :solid) # !>
+    IconIs.svg("heart", set: :feather) # !>
+
+missing-warn:
+  lang: erb
+  setup: |
+    IconIs.config.on_missing = :warn
+  code: |
+    <%= icon "hart" %>
+
+rails-link:
+  lang: erb
+  code: |
+    <%= link_to "/configuracoes", class: "inline-flex items-center gap-2 text-sm font-medium" do %>
+      <%= icon "settings", size: 16 %>
+      Configurações
+    <% end %>
+
+rails-flash:
+  lang: erb
+  code: |
+    <% flash = { notice: "Perfil salvo.", alert: "Não foi possível enviar o e-mail." } %>
+    <div class="space-y-2 text-sm">
+      <% flash.each do |tipo, mensagem| %>
+        <p class="flex items-center gap-2">
+          <%= icon(tipo == :notice ? "circle-check" : "circle-alert",
+                   size: 16, class: tipo == :notice ? "text-emerald-500" : "text-red-500") %>
+          <%= mensagem %>
+        </p>
+      <% end %>
+    </div>
+
+ruby-plain:
+  lang: ruby
+  code: |
+    require "icon_is"
+
+    svg = IconIs.svg("heart", size: 20, class: "icon") # =>
+    svg.frozen? # =>
+    "<span>#{svg} Curtir</span>".length # =>
+
+api-svg:
+  lang: ruby
+  code: |
+    IconIs.svg("heart") # =>
+    IconIs.svg("home", set: :heroicons, variant: :solid, size: 20) # =>
+    IconIs.svg("bell", title: "Notificações") # =>
+
+api-query:
+  lang: ruby
+  code: |
+    IconIs.sets # =>
+    IconIs.exists?("heart") # =>
+    IconIs.exists?(:arrow_right, set: :tabler) # =>
+    IconIs.exists?("heart", set: :feather) # =>
+    IconIs.icons(set: :heroicons, variant: :micro).size # =>
+    IconIs.icons(set: :tabler, variant: :filled) # =>
+
+api-set:
+  lang: ruby
+  code: |
+    set = IconIs.set(:heroicons)
+    set.variants # =>
+    set.default_variant # =>
+    set.manifest["version"] # =>
+    IconIs.set(:tabler).tags["heart"] # =>
+
+sets-lucide:
+  lang: erb
+  code: |
+    <div class="flex flex-wrap items-center gap-6">
+      <%= icon "house", set: :lucide %>
+      <%= icon "search", set: :lucide %>
+      <%= icon "mail", set: :lucide %>
+      <%= icon "calendar", set: :lucide %>
+      <%= icon "camera", set: :lucide %>
+      <%= icon "cloud", set: :lucide %>
+      <%= icon "lock", set: :lucide %>
+    </div>
+
+sets-heroicons:
+  lang: erb
+  code: |
+    <div class="flex flex-wrap items-center gap-6">
+      <%= icon "home", set: :heroicons %>
+      <%= icon "magnifying-glass", set: :heroicons %>
+      <%= icon "envelope", set: :heroicons %>
+      <%= icon "calendar", set: :heroicons, variant: :solid %>
+      <%= icon "camera", set: :heroicons, variant: :solid %>
+      <%= icon "cloud", set: :heroicons, variant: :mini, size: 20 %>
+      <%= icon "lock-closed", set: :heroicons, variant: :micro, size: 16 %>
+    </div>
+
+sets-tabler:
+  lang: erb
+  code: |
+    <div class="flex flex-wrap items-center gap-6">
+      <%= icon "home", set: :tabler %>
+      <%= icon "search", set: :tabler %>
+      <%= icon "mail", set: :tabler %>
+      <%= icon "calendar", set: :tabler %>
+      <%= icon "camera", set: :tabler, variant: :filled %>
+      <%= icon "cloud", set: :tabler, variant: :filled %>
+      <%= icon "lock", set: :tabler, variant: :filled %>
+    </div>

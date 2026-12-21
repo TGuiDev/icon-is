@@ -7,6 +7,7 @@
 require "fileutils"
 require "json"
 require_relative "../lib/icon_is"
+require_relative "examples"
 
 class SiteBuilder
   PUBLIC = File.expand_path("public", __dir__)
@@ -20,6 +21,8 @@ class SiteBuilder
     copy_icons
     FileUtils.mkdir_p(File.join(@out, "data"))
     File.write(File.join(@out, "data", "icons.json"), JSON.generate(build_data), encoding: "UTF-8")
+    examples = ExampleRenderer.new(File.expand_path("examples.yml", __dir__)).render_all
+    File.write(File.join(@out, "data", "examples.json"), JSON.generate(examples), encoding: "UTF-8")
     @out
   end
 
