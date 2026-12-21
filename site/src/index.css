@@ -3,6 +3,9 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 
+/* Classes used inside the documentation examples (rendered by the gem). */
+@source "../examples.yml";
+
 @custom-variant dark (&:is(.dark *));
 
 :root {

@@ -5,6 +5,7 @@ import { Separator } from "@/components/ui/separator"
 import { GitHubIcon } from "@/components/github-icon"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { cn } from "@/lib/utils"
+import { href } from "@/lib/paths"
 
 const REPO = "https://github.com/TGuiDev/icon-is"
 
@@ -12,14 +13,14 @@ export function SiteHeader({ page, version, onSearch }: { page: "icons" | "docs"
   return (
     <header className="bg-background/80 sticky top-0 z-40 w-full border-b backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4 sm:px-6">
-        <a href="./" className="flex items-center gap-2 font-semibold">
+        <a href={href()} className="flex items-center gap-2 font-semibold">
           <span className="bg-primary text-primary-foreground grid size-6 place-items-center rounded-md font-mono text-xs">is</span>
           <span className="font-mono">icon_is</span>
         </a>
         {version && <span className="text-muted-foreground hidden font-mono text-xs sm:inline">v{version}</span>}
         <nav className="text-muted-foreground hidden items-center gap-5 text-sm md:flex">
-          <a href="./" className={cn("hover:text-foreground transition-colors", page === "icons" && "text-foreground font-medium")}>Ícones</a>
-          <a href="docs.html" className={cn("hover:text-foreground transition-colors", page === "docs" && "text-foreground font-medium")}>Documentação</a>
+          <a href={href()} className={cn("hover:text-foreground transition-colors", page === "icons" && "text-foreground font-medium")}>Ícones</a>
+          <a href={href("docs/")} className={cn("hover:text-foreground transition-colors", page === "docs" && "text-foreground font-medium")}>Documentação</a>
         </nav>
         <div className="ml-auto flex items-center gap-2">
           <Button
@@ -35,7 +36,7 @@ export function SiteHeader({ page, version, onSearch }: { page: "icons" | "docs"
             </kbd>
           </Button>
           <Separator orientation="vertical" className="!h-5" />
-          <a href="docs.html" className="text-muted-foreground hover:text-foreground text-sm md:hidden">Docs</a>
+          {page === "icons" && <a href={href("docs/")} className="text-muted-foreground hover:text-foreground text-sm md:hidden">Docs</a>}
           <Button variant="ghost" size="icon-sm" asChild>
             <a href={REPO} aria-label="Repositório no GitHub">
               <GitHubIcon className="size-4" />
@@ -53,11 +54,11 @@ export function SiteFooter() {
     <footer className="text-muted-foreground mt-16 border-t">
       <div className="mx-auto max-w-7xl px-4 py-6 text-sm sm:px-6">
         Ícones de <a className="underline underline-offset-4" href="https://lucide.dev">Lucide</a> (
-        <a className="underline underline-offset-4" href="icons/lucide/LICENSE">licença ISC</a>),{" "}
+        <a className="underline underline-offset-4" href={href("icons/lucide/LICENSE")}>licença ISC</a>),{" "}
         <a className="underline underline-offset-4" href="https://heroicons.com">Heroicons</a> (
-        <a className="underline underline-offset-4" href="icons/heroicons/LICENSE">licença MIT</a>) e{" "}
+        <a className="underline underline-offset-4" href={href("icons/heroicons/LICENSE")}>licença MIT</a>) e{" "}
         <a className="underline underline-offset-4" href="https://tabler.io/icons">Tabler</a> (
-        <a className="underline underline-offset-4" href="icons/tabler/LICENSE">licença MIT</a>). A gem icon_is é MIT.
+        <a className="underline underline-offset-4" href={href("icons/tabler/LICENSE")}>licença MIT</a>). A gem icon_is é MIT.
       </div>
     </footer>
   )

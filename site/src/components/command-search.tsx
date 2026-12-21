@@ -2,7 +2,11 @@ import { useEffect, useMemo, useState } from "react"
 
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { IconGlyph } from "@/components/icon-glyph"
+import { FileTextIcon } from "lucide-react"
+
+import { DOC_PAGES, docHref } from "@/docs/pages"
 import { searchIcons, type Icon, type IconData } from "@/lib/data"
+import { href } from "@/lib/paths"
 
 export function CommandSearch({
   open,
@@ -20,6 +24,11 @@ export function CommandSearch({
     if (!open) setQuery("")
   }, [open])
 
+  const pages = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return DOC_PAGES.filter((p) => !q || p.title.toLowerCase().includes(q) || p.group.toLowerCase().includes(q)).slice(0, q ? 5 : 6)
+  }, [query])
+
   const results = useMemo(() => {
     if (!data || !query.trim()) return []
     return searchIcons(data, query, "", "", 40)
@@ -27,10 +36,20 @@ export function CommandSearch({
 
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange} shouldFilter={false} title="Buscar ícones">
-      <CommandInput placeholder="Buscar ícone pelo nome ou tag…" value={query} onValueChange={setQuery} />
+      <CommandInput placeholder="Buscar ícones ou páginas da documentação…" value={query} onValueChange={setQuery} />
       <CommandList>
-        {query.trim() && <CommandEmpty>Nenhum ícone com esse nome.</CommandEmpty>}
-        {!query.trim() && <p className="text-muted-foreground py-6 text-center text-sm">Digite o nome de um ícone, em inglês: heart, user, arrow…</p>}
+        {query.trim() && <CommandEmpty>Nada encontrado.</CommandEmpty>}
+        {pages.length > 0 && (
+          <CommandGroup heading="Documentação">
+            {pages.map((p) => (
+              <CommandItem key={p.slug} value={`doc:${p.slug}`} onSelect={() => (location.href = href(docHref(p.slug)))}>
+                <FileTextIcon className="text-muted-foreground" />
+                <span>{p.title}</span>
+                <span className="text-muted-foreground ml-auto text-xs">{p.group}</span>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
         {results.length > 0 && (
           <CommandGroup heading="Ícones">
             {results.map((icon) => (

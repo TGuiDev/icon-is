@@ -1,3 +1,5 @@
+import { assetUrl } from "@/lib/paths"
+
 export type IconSet = {
   id: string
   label: string
@@ -17,7 +19,7 @@ type RawData = { version: string; sets: IconSet[]; icons: [string, string, strin
 let cache: Promise<IconData> | null = null
 
 export function loadIconData(): Promise<IconData> {
-  cache ??= fetch("data/icons.json")
+  cache ??= fetch(assetUrl("data/icons.json"))
     .then((res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       return res.json() as Promise<RawData>
@@ -69,6 +71,18 @@ export function searchIcons(data: IconData, query: string, set: string, variant:
   }
   if (q) scored.sort((a, b) => b[0] - a[0])
   return scored.slice(0, limit).map(([, icon]) => icon)
+}
+
+export type Example = { lang: "erb" | "ruby"; code: string; html?: string }
+
+let examples: Promise<Record<string, Example>> | null = null
+
+export function loadExamples() {
+  examples ??= fetch(assetUrl("data/examples.json")).then((r) => {
+    if (!r.ok) throw new Error(`HTTP ${r.status}`)
+    return r.json() as Promise<Record<string, Example>>
+  })
+  return examples
 }
 
 export const formatNumber = (n: number) => new Intl.NumberFormat("pt-BR").format(n)

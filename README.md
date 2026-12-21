@@ -112,7 +112,7 @@ O comando baixa o pacote do npm, padroniza os SVGs, regrava `icons/<conjunto>/` 
 
 ### Site
 
-O site fica em `site/`: é um app React com [shadcn/ui](https://ui.shadcn.com) e Tailwind, compilado pelo Vite. `bundle exec rake site:build` exporta os ícones e o `icons.json` para `site/public/` e compila o site em `_site/` (precisa de Node 20+). Cada push na branch `main` publica o site no GitHub Pages pelo workflow `.github/workflows/pages.yml`. Para isso funcionar, ative o GitHub Pages no repositório com a origem "GitHub Actions" (Settings → Pages).
+O site fica em `site/`: é um app React com [shadcn/ui](https://ui.shadcn.com) e Tailwind, compilado pelo Vite. A documentação tem uma página por assunto (`site/src/docs/`), e os exemplos dela ficam em `site/examples.yml`: são renderizados pela própria gem no build, então um exemplo quebrado faz o build falhar. `bundle exec rake site:build` exporta os ícones e o `icons.json` para `site/public/` e compila o site em `_site/` (precisa de Node 20+). Cada push na branch `main` publica o site no GitHub Pages pelo workflow `.github/workflows/pages.yml`. Para isso funcionar, ative o GitHub Pages no repositório com a origem "GitHub Actions" (Settings → Pages).
 
 ## Licença
 

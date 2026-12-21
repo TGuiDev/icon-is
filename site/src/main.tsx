@@ -12,7 +12,7 @@ const page = document.body.dataset.page
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <TooltipProvider delayDuration={300}>
-      {page === "docs" ? <DocsPage /> : <HomePage />}
+      {page === "docs" ? <DocsPage slug={document.body.dataset.doc ?? "index"} /> : <HomePage />}
       <Toaster position="bottom-center" />
     </TooltipProvider>
   </StrictMode>

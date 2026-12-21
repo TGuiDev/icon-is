@@ -93,7 +93,7 @@ export function HomePage() {
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6">
         <section className="flex flex-col items-start gap-5 py-12 md:py-16">
-          <a href="docs.html#conjuntos" className="bg-muted hover:bg-muted/70 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium transition-colors">
+          <a href="docs/conjuntos.html" className="bg-muted hover:bg-muted/70 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium transition-colors">
             Lucide · Heroicons · Tabler
           </a>
           <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance md:text-5xl">
@@ -107,7 +107,7 @@ export function HomePage() {
           <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
             <CodeBlock code="bundle add icon_is" className="w-full sm:w-72" />
             <Button asChild size="lg">
-              <a href="docs.html">Ler a documentação</a>
+              <a href="docs/">Ler a documentação</a>
             </Button>
           </div>
         </section>

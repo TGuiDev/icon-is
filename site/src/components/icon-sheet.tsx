@@ -9,6 +9,7 @@ import { Slider } from "@/components/ui/slider"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CodeBlock } from "@/components/code-block"
 import { helperFor, iconPath, type Icon, type IconData } from "@/lib/data"
+import { assetUrl, href } from "@/lib/paths"
 
 function sized(svg: string, size: number) {
   return svg.replace(/^<svg\b/, `<svg width="${size}" height="${size}"`)
@@ -24,7 +25,7 @@ export function IconSheet({ icon, data, onOpenChange }: { icon: Icon | null; dat
     let active = true
     setSvg(null)
     setFailed(false)
-    fetch(iconPath(icon))
+    fetch(assetUrl(iconPath(icon)))
       .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
       .then((text) => {
         if (active && text.trim().startsWith("<svg")) setSvg(text.trim())
@@ -47,7 +48,7 @@ export function IconSheet({ icon, data, onOpenChange }: { icon: Icon | null; dat
               <SheetDescription className="flex flex-wrap items-center gap-1.5">
                 <Badge variant="secondary">{set.label}</Badge>
                 <Badge variant="outline" className="font-mono">:{icon.variant}</Badge>
-                <a href={`icons/${icon.set}/LICENSE`} className="hover:text-foreground text-xs underline underline-offset-4">
+                <a href={href(`icons/${icon.set}/LICENSE`)} className="hover:text-foreground text-xs underline underline-offset-4">
                   licença {set.license}
                 </a>
               </SheetDescription>
@@ -90,7 +91,7 @@ export function IconSheet({ icon, data, onOpenChange }: { icon: Icon | null; dat
               </Tabs>
 
               <Button variant="outline" className="w-full" asChild>
-                <a href={iconPath(icon)} download={`${icon.name}.svg`}>
+                <a href={href(iconPath(icon))} download={`${icon.name}.svg`}>
                   <DownloadIcon /> Baixar SVG
                 </a>
               </Button>
