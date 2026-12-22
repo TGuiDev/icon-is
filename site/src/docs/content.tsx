@@ -363,6 +363,18 @@ function Marcas() {
         que a marca não tem levanta <C>IconIs::IconNotFound</C>.
       </Callout>
       <Example id="brands-query" />
+      <H2 id="fundo">Fundo claro e escuro</H2>
+      <P>
+        Alguns logos são quase todos pretos ou brancos e somem em um fundo da mesma cor. Na galeria eles aparecem sobre um fundo que
+        contrasta; na sua página, escolha a versão certa:
+      </P>
+      <UL>
+        <li>Se o fundo muda com o tema, use <C>:mono</C>, que acompanha a cor do texto.</li>
+        <li>
+          Para manter as cores, use <C>:light</C> e <C>:dark</C> quando a marca tiver as duas, e mostre a do tema atual. Com Tailwind:
+        </li>
+      </UL>
+      <Example id="brands-theme" />
       <H2 id="licencas">Licenças e uso de marcas</H2>
       <P>
         Cada logo tem a sua licença, que aparece na galeria e fica em <C>icons/thesvg/meta.json</C> dentro da gem. Só entram logos com

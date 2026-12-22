@@ -103,3 +103,17 @@
 .code :is(.hljs-attr, .hljs-attribute, .hljs-property) { @apply text-violet-300; }
 .code :is(.hljs-type, .hljs-title.class_) { @apply text-teal-200; }
 .code .hljs-subst { @apply text-zinc-200; }
+
+/* Logos that would vanish on the page background get the opposite one (see lib/contrast.ts). */
+html:not(.dark) [data-on-light="dark"] {
+  --backdrop: oklch(0.21 0.006 285.885);
+  --border: oklch(1 0 0 / 12%);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+}
+html.dark [data-on-dark="light"] {
+  --backdrop: oklch(1 0 0);
+  --border: oklch(0.92 0.004 286.32);
+  --muted-foreground: oklch(0.552 0.016 285.938);
+}
+.logo-chip { border-radius: 2px; background-color: var(--backdrop, transparent); box-shadow: 0 0 0 5px var(--backdrop, transparent); }
+.logo-stage { background-color: var(--backdrop, var(--card)); }

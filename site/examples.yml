@@ -301,6 +301,12 @@ brands-login:
       Entrar com GitHub
     <% end %>
 
+brands-theme:
+  lang: erb
+  code: |
+    <%= icon "vercel", set: :thesvg, variant: :light, size: 32, class: "dark:hidden" %>
+    <%= icon "vercel", set: :thesvg, variant: :dark, size: 32, class: "hidden dark:block" %>
+
 brands-query:
   lang: ruby
   code: |

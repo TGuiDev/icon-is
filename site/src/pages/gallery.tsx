@@ -175,7 +175,7 @@ export function GalleryPage({ kind }: { kind: Kind }) {
 
           {kind === "brands" && currentSet && (state.variant === "light" || state.variant === "dark") && (
             <p className="text-muted-foreground text-sm">
-              Só algumas marcas têm versões próprias para fundo claro e escuro. As outras ficam bem em qualquer fundo com <code className="font-mono">variant: :color</code>.
+              Só algumas marcas têm versões próprias para fundo claro e escuro. Aqui cada uma aparece sobre o fundo para o qual foi feita.
             </p>
           )}
 

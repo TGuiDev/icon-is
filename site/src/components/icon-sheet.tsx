@@ -8,6 +8,8 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Slider } from "@/components/ui/slider"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CodeBlock } from "@/components/code-block"
+import { isColored } from "@/components/icon-glyph"
+import { useBackdrop } from "@/lib/contrast"
 import { brandMeta, helperFor, iconPath, type Icon, type IconData } from "@/lib/data"
 import { assetUrl, href } from "@/lib/paths"
 import { cdnFor, jsFor, reactFor } from "@/lib/snippets"
@@ -37,6 +39,8 @@ export function IconSheet({ icon, data, onOpenChange }: { icon: Icon | null; dat
     }
   }, [icon])
 
+  const colored = !!icon && isColored(icon, data.sets.get(icon.set)?.kind)
+  const backdrop = useBackdrop(colored ? assetUrl(iconPath(icon)) : null, icon?.variant ?? "")
   const set = icon ? data.sets.get(icon.set) : undefined
   const brand = icon ? brandMeta(icon, data) : undefined
 
@@ -62,7 +66,8 @@ export function IconSheet({ icon, data, onOpenChange }: { icon: Icon | null; dat
 
             <div className="space-y-6 px-6 pb-6">
               <div
-                className="text-foreground grid h-44 place-items-center rounded-lg border bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px]"
+                {...backdrop}
+                className="logo-stage text-foreground grid h-44 place-items-center rounded-lg border bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px]"
                 aria-label={`Prévia de ${icon.name}`}
                 role="img"
               >
