@@ -27,3 +27,24 @@ jobs:
         working-directory: site
       - run: bundle exec rake site:build
       - run: gem build icon_is.gemspec
+
+  js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: js/package-lock.json
+      - run: npm ci
+        working-directory: js
+      - run: npm run build
+        working-directory: js
+      - run: npm test
+        working-directory: js
+      - run: npm pack --dry-run --ignore-scripts
+        working-directory: js

@@ -24,6 +24,21 @@ namespace :icons do
   end
 end
 
+namespace :js do
+  js_dir = File.expand_path("js", __dir__)
+
+  desc "Compila o pacote npm em js/dist/ (precisa de Node)"
+  task :build do
+    sh "npm ci", chdir: js_dir unless File.directory?(File.join(js_dir, "node_modules"))
+    sh "npm run build", chdir: js_dir
+  end
+
+  desc "Testa o pacote npm e compara os ícones com os da gem"
+  task test: :build do
+    sh "npm test", chdir: js_dir
+  end
+end
+
 namespace :site do
   site_dir = File.expand_path("site", __dir__)
 
