@@ -1,5 +1,6 @@
 import { docHref } from "@/docs/pages"
-import { A, C, Callout, Code, Example, H2, H3, P, Table, UL } from "@/docs/ui"
+import { InstallTabs } from "@/components/install-tabs"
+import { A, C, Callout, Cards, Code, Example, H2, H3, P, Platforms, Table, UL } from "@/docs/ui"
 import { formatNumber, type IconData } from "@/lib/data"
 import { href } from "@/lib/paths"
 import { cdnUrl } from "@/lib/snippets"
@@ -13,51 +14,65 @@ function Introducao({ data }: Ctx) {
     <>
       <Example id="intro-hero" />
       <P>
-        A <strong>icon_is</strong> é uma gem que coloca ícones de <A href="https://lucide.dev">Lucide</A>,{" "}
-        <A href="https://heroicons.com">Heroicons</A> e <A href="https://tabler.io/icons">Tabler</A>, e logos de marcas do{" "}
-        <A href="https://thesvg.org">theSVG</A>, no seu HTML como SVG inline. São {data ? formatNumber(data.icons.length) : "milhares de"} SVGs,
-        todos dentro da gem.
+        A <strong>icon_is</strong> reúne ícones de <A href="https://lucide.dev">Lucide</A>, <A href="https://heroicons.com">Heroicons</A> e{" "}
+        <A href="https://tabler.io/icons">Tabler</A> e logos de marcas do <A href="https://thesvg.org">theSVG</A>:{" "}
+        {data ? formatNumber(data.icons.length) : "milhares de"} SVGs, com os mesmos nomes e opções em Ruby e em JavaScript.
       </P>
-      <P>
-        Não usa Ruby? Os mesmos ícones estão no pacote npm <C>icon-is</C>, para <A href={doc("javascript")}>JavaScript e TypeScript</A> e{" "}
-        <A href={doc("react")}>React</A>, e em uma <A href={doc("cdn")}>tag via CDN</A> para páginas HTML.
-      </P>
+      <H2 id="comece">Comece pela sua plataforma</H2>
+      <Cards
+        items={[
+          { href: doc("rails"), title: "Rails", text: "O helper icon em qualquer view.", glyph: "thesvg/ruby-on-rails" },
+          { href: doc("ruby-puro"), title: "Ruby puro e Sinatra", text: "IconIs.svg devolve o SVG como texto.", glyph: "gem" },
+          { href: doc("javascript"), title: "JavaScript e TypeScript", text: "O pacote npm icon-is, com tipos.", glyph: "braces" },
+          { href: doc("react"), title: "React", text: "Um componente para cada ícone.", glyph: "atom" },
+          { href: doc("cdn"), title: "HTML via CDN", text: "A tag <icon-is>, sem instalar nada.", glyph: "code-xml" },
+          { href: href("icones.html"), title: "Galeria", text: "Busque um ícone e copie o código.", glyph: "search" },
+        ]}
+      />
       <H2 id="por-que">Por que SVG inline</H2>
       <UL>
         <li><strong>A cor segue o CSS.</strong> Os ícones usam <C>currentColor</C>: uma classe como <C>text-red-500</C> no ícone ou no elemento pai já muda a cor.</li>
-        <li><strong>Sem fonte de ícones e sem JavaScript.</strong> Nada para carregar no navegador além do próprio SVG, que vai junto do HTML.</li>
-        <li><strong>Sem internet em produção.</strong> Os arquivos estão dentro da gem; nada é buscado de uma CDN.</li>
-        <li><strong>Só o que você usa.</strong> Cada ícone é lido do disco na primeira vez que aparece e fica em cache depois.</li>
-      </UL>
-      <H2 id="proximos-passos">Próximos passos</H2>
-      <UL>
-        <li><A href={doc("instalacao")}>Instalação</A>: adicione a gem ao projeto.</li>
-        <li><A href={doc("uso-basico")}>Uso básico</A>: o helper <C>icon</C> e os conjuntos.</li>
-        <li><A href={href("icones.html")}>Galeria de ícones</A> e <A href={href("marcas.html")}>galeria de marcas</A>: busque e copie o código.</li>
+        <li><strong>Sem fonte de ícones.</strong> O SVG vai junto do HTML, e o navegador não carrega mais nada.</li>
+        <li><strong>Só o que você usa.</strong> Em Ruby, cada ícone é lido do disco no primeiro uso. Em JavaScript, só os importados entram no bundle.</li>
+        <li><strong>Sem internet em produção.</strong> Na gem e no pacote npm os arquivos já estão no projeto. Só a tag via CDN depende da rede.</li>
       </UL>
     </>
   )
 }
 
-function Instalacao() {
+function Instalacao({ data }: Ctx) {
+  const version = data?.version ?? "0.1.0"
   return (
     <>
-      <H2 id="adicionar">Adicionar a gem</H2>
-      <P>No terminal, dentro do projeto:</P>
-      <Code code="bundle add icon_is" />
-      <P>Ou adicione ao <C>Gemfile</C> e rode <C>bundle install</C>:</P>
-      <Code title="Gemfile" code={`gem "icon_is"`} />
-      <Callout title="Requisitos">Ruby 3.1 ou mais novo. A gem não tem nenhuma dependência.</Callout>
-      <H2 id="rails">Rails</H2>
-      <P>
-        Não precisa configurar nada: o helper <C>icon</C> fica disponível em todas as views assim que a gem é instalada. Reinicie o
-        servidor e teste:
-      </P>
+      <InstallTabs version={version} />
+      <H2 id="ruby">Ruby e Rails</H2>
+      <P>Rode <C>bundle add icon_is</C> no projeto ou adicione ao <C>Gemfile</C> e rode <C>bundle install</C>:</P>
+      <Code lang="ruby" title="Gemfile" code={`gem "icon_is"`} />
+      <P>No Rails não precisa configurar nada. Reinicie o servidor e teste em qualquer view:</P>
       <Example id="basic-default" title="app/views/pages/home.html.erb" />
-      <H2 id="outros">Fora do Rails</H2>
-      <P>Faça o <C>require</C> e use <C>IconIs.svg</C>, que devolve o SVG como texto:</P>
+      <P>Fora do Rails, use <C>IconIs.svg</C>, que devolve o SVG como texto:</P>
       <Example id="install-check" />
-      <P>Veja <A href={doc("ruby-puro")}>Ruby puro e Sinatra</A> para mais exemplos.</P>
+      <Callout title="Requisitos">Ruby 3.1 ou mais novo. A gem não tem nenhuma dependência.</Callout>
+      <H2 id="npm">JavaScript, TypeScript e React</H2>
+      <P>O mesmo pacote serve para os três:</P>
+      <Code lang="shell" code="npm install icon-is" />
+      <Code
+        lang="tsx"
+        code={`import { svg } from "icon-is"
+import { heart } from "icon-is/lucide"        // para svg(heart)
+import { Heart } from "icon-is/react/lucide"  // para <Heart />`}
+      />
+      <P>Continue em <A href={doc("javascript")}>JavaScript e TypeScript</A> ou <A href={doc("react")}>React</A>.</P>
+      <H2 id="cdn">CDN</H2>
+      <P>Em uma página HTML, basta o script:</P>
+      <Code
+        lang="html"
+        title="index.html"
+        code={`<script type="module" src="${cdnUrl(version)}"></script>
+
+<icon-is name="heart"></icon-is>`}
+      />
+      <P>Veja os atributos da tag em <A href={doc("cdn")}>CDN</A>.</P>
     </>
   )
 }
@@ -101,6 +116,26 @@ function UsoBasico() {
           ["outros", <>Viram atributos do <C>{"<svg>"}</C>; <C>_</C> vira <C>-</C>.</>, "—"],
         ]}
       />
+      <Platforms
+        js={`import { svg } from "icon-is"
+import { user } from "icon-is/lucide"
+import { user as userSolid } from "icon-is/heroicons/solid"
+
+svg(user, { size: 20 })
+svg(userSolid)`}
+        react={`import { User } from "icon-is/react/lucide"
+import { User as UserSolid } from "icon-is/react/heroicons/solid"
+
+<User size={20} />
+<UserSolid />`}
+        cdn={`<icon-is name="user" size="20"></icon-is>
+<icon-is name="user" set="heroicons" variant="solid"></icon-is>`}
+      >
+        <P>
+          Os conjuntos, as variantes e as opções são os mesmos. Muda só a forma de escrever: veja <A href={doc("javascript")}>JavaScript e
+          TypeScript</A>, <A href={doc("react")}>React</A> e <A href={doc("cdn")}>CDN</A>.
+        </P>
+      </Platforms>
     </>
   )
 }
@@ -127,6 +162,14 @@ function TamanhoECor() {
         <C>stroke-width</C>:
       </P>
       <Example id="color-stroke" />
+      <Platforms
+        js={`svg(star, { size: 32, class: "text-amber-500", stroke_width: 1.5 })
+svg(star, { size: "1em" })`}
+        react={`<Star size={32} className="text-amber-500" strokeWidth={1.5} />
+<Star size="1em" />`}
+        cdn={`<icon-is name="star" size="32" class="text-amber-500" stroke-width="1.5"></icon-is>
+<icon-is name="star" size="1em"></icon-is>`}
+      />
     </>
   )
 }
@@ -184,6 +227,19 @@ function Acessibilidade() {
         Se você passar <C>aria_label:</C> (ou <C>aria: {"{ label: … }"}</C>) direto no ícone, a gem não adiciona{" "}
         <C>aria-hidden</C>.
       </Callout>
+      <Platforms
+        js={`svg(circleAlert, { title: "Atenção" })`}
+        react={`<CircleAlert title="Atenção" />
+
+<button aria-label="Fechar">
+  <X size={16} />
+</button>`}
+        cdn={`<icon-is name="circle-alert" title="Atenção"></icon-is>
+
+<button aria-label="Fechar">
+  <icon-is name="x" size="16"></icon-is>
+</button>`}
+      />
     </>
   )
 }
@@ -214,6 +270,21 @@ function ClassesEAtributos() {
         Os valores são sempre escapados, então texto vindo do usuário não injeta HTML. Nomes de atributo inválidos levantam{" "}
         <C>ArgumentError</C>.
       </Callout>
+      <Platforms
+        js={`svg(bookmark, {
+  class: ["size-6", { "text-blue-500": ativo }],
+  data: { action: "click->menu#toggle" },
+  id: "favorito",
+})`}
+        react={`<Bookmark
+  className={ativo ? "size-6 text-blue-500" : "size-6"}
+  data-action="click->menu#toggle"
+  id="favorito"
+/>`}
+        cdn={`<icon-is name="bookmark" class="text-blue-500" id="favorito"></icon-is>`}
+      >
+        <P>Na tag da CDN, classes e outros atributos ficam na própria tag, não no <C>{"<svg>"}</C> de dentro.</P>
+      </Platforms>
     </>
   )
 }
@@ -224,7 +295,7 @@ function Configuracao() {
       <P>
         No Rails, crie <C>config/initializers/icon_is.rb</C>. Fora do Rails, rode o mesmo bloco depois do <C>require</C>.
       </P>
-      <Code
+      <Code lang="ruby"
         title="config/initializers/icon_is.rb"
         code={`IconIs.configure do |c|
   c.default_set   = :lucide   # conjunto quando não passar set:
@@ -244,14 +315,14 @@ end`}
       />
       <H2 id="classe-padrao">Classe e tamanho padrão</H2>
       <P>Com a configuração abaixo, todo ícone sai com 20px e a classe <C>shrink-0</C>, e as classes de cada chamada são somadas:</P>
-      <Code code={`IconIs.configure do |c|
+      <Code lang="ruby" code={`IconIs.configure do |c|
   c.default_class = "shrink-0"
   c.default_size = 20
 end`} />
       <Example id="config-default-class" />
       <H2 id="conjunto-padrao">Conjunto padrão</H2>
       <P>Se o projeto usa principalmente outro conjunto, defina-o como padrão e omita <C>set:</C>:</P>
-      <Code code="IconIs.configure { |c| c.default_set = :tabler }" />
+      <Code lang="ruby" code="IconIs.configure { |c| c.default_set = :tabler }" />
       <Example id="config-default-set" />
       <P>O comportamento de <C>on_missing</C> está em <A href={doc("icone-inexistente")}>Ícone inexistente</A>.</P>
     </>
@@ -292,6 +363,18 @@ function Marcas() {
         que a marca não tem levanta <C>IconIs::IconNotFound</C>.
       </Callout>
       <Example id="brands-query" />
+      <H2 id="fundo">Fundo claro e escuro</H2>
+      <P>
+        Alguns logos são quase todos pretos ou brancos e somem em um fundo da mesma cor. Na galeria eles aparecem sobre um fundo que
+        contrasta; na sua página, escolha a versão certa:
+      </P>
+      <UL>
+        <li>Se o fundo muda com o tema, use <C>:mono</C>, que acompanha a cor do texto.</li>
+        <li>
+          Para manter as cores, use <C>:light</C> e <C>:dark</C> quando a marca tiver as duas, e mostre a do tema atual. Com Tailwind:
+        </li>
+      </UL>
+      <Example id="brands-theme" />
       <H2 id="licencas">Licenças e uso de marcas</H2>
       <P>
         Cada logo tem a sua licença, que aparece na galeria e fica em <C>icons/thesvg/meta.json</C> dentro da gem. Só entram logos com
@@ -348,7 +431,7 @@ function Rails() {
       <Example id="rails-flash" />
       <H2 id="helpers">Em helpers</H2>
       <P>Dentro de módulos de helper, <C>icon</C> também está disponível:</P>
-      <Code
+      <Code lang="ruby"
         title="app/helpers/status_helper.rb"
         code={`module StatusHelper
   def status_badge(pedido)
@@ -377,7 +460,7 @@ function RubyPuro() {
       <Example id="ruby-plain" />
       <H2 id="sinatra">Sinatra</H2>
       <P>Crie um helper com o mesmo nome do Rails e use nas views ERB:</P>
-      <Code
+      <Code lang="ruby"
         title="app.rb"
         code={`require "sinatra"
 require "icon_is"
@@ -392,7 +475,7 @@ get "/" do
   erb :index
 end`}
       />
-      <Code title="views/index.erb" code={`<h1><%= icon "rocket", class: "logo" %> Meu app</h1>`} />
+      <Code lang="erb" title="views/index.erb" code={`<h1><%= icon "rocket", class: "logo" %> Meu app</h1>`} />
       <Callout>
         O ERB do Sinatra não escapa HTML por padrão, então o SVG entra direto. Se o seu projeto liga o escape automático, marque o texto
         como seguro do jeito que o seu template engine pede.
@@ -408,7 +491,7 @@ function Phlex() {
         Phlex escapa todo texto, então o SVG precisa ser marcado como seguro. Crie um método <C>icon</C> no componente base:
       </P>
       <H2 id="phlex-2">Phlex 2</H2>
-      <Code
+      <Code lang="ruby"
         title="app/components/base.rb"
         code={`class Components::Base < Phlex::HTML
   def icon(name, **options)
@@ -417,7 +500,7 @@ function Phlex() {
 end`}
       />
       <H2 id="phlex-1">Phlex 1</H2>
-      <Code
+      <Code lang="ruby"
         title="app/components/application_component.rb"
         code={`class ApplicationComponent < Phlex::HTML
   def icon(name, **options)
@@ -426,7 +509,7 @@ end`}
 end`}
       />
       <H2 id="uso">Usando no componente</H2>
-      <Code
+      <Code lang="ruby"
         title="app/components/alerta.rb"
         code={`class Components::Alerta < Components::Base
   def initialize(mensagem) = @mensagem = mensagem
@@ -451,7 +534,7 @@ function ViewComponent() {
     <>
       <H2 id="helpers">Pelo proxy helpers</H2>
       <P>Sem configurar nada, use <C>helpers.icon</C> no template ou no Ruby do componente:</P>
-      <Code title="app/components/botao_component.html.erb" code={`<button class="botao">
+      <Code lang="erb" title="app/components/botao_component.html.erb" code={`<button class="botao">
   <%= helpers.icon @icone, size: 16 %>
   <%= content %>
 </button>`} />
@@ -459,13 +542,13 @@ function ViewComponent() {
       <P>
         Para escrever só <C>icon</C>, inclua <C>IconIs::Helper</C> no componente base:
       </P>
-      <Code
+      <Code lang="ruby"
         title="app/components/application_component.rb"
         code={`class ApplicationComponent < ViewComponent::Base
   include IconIs::Helper
 end`}
       />
-      <Code title="app/components/botao_component.html.erb" code={`<button class="botao">
+      <Code lang="erb" title="app/components/botao_component.html.erb" code={`<button class="botao">
   <%= icon @icone, size: 16 %>
   <%= content %>
 </button>`} />
@@ -480,13 +563,13 @@ function JavaScript() {
   return (
     <>
       <H2 id="instalar">Instalar</H2>
-      <Code code="npm install icon-is" />
+      <Code lang="shell" code="npm install icon-is" />
       <P>O pacote tem os mesmos ícones e a mesma versão da gem, não tem dependências e já traz os tipos do TypeScript.</P>
       <H2 id="usar">Usar</H2>
       <P>
         Importe o ícone do conjunto e passe para <C>svg</C>, que devolve o SVG como texto. Funciona no navegador e no servidor:
       </P>
-      <Code
+      <Code lang="tsx"
         code={`import { svg } from "icon-is"
 import { heart, arrowRight } from "icon-is/lucide"
 
@@ -499,7 +582,7 @@ document.querySelector("#curtir").innerHTML = svg(heart)`}
       <Callout>Só os ícones importados entram no seu bundle. Um nome que não existe dá erro ao compilar com TypeScript.</Callout>
       <H2 id="conjuntos">Conjuntos e variantes</H2>
       <P>O caminho do import escolhe o conjunto. Sem variante, vale a padrão:</P>
-      <Code
+      <Code lang="tsx"
         code={`import { home } from "icon-is/heroicons"           // outline
 import { home as homeSolid } from "icon-is/heroicons/solid"
 import { bell } from "icon-is/tabler/filled"
@@ -509,7 +592,7 @@ import { github } from "icon-is/thesvg/mono"`}
         Também dá para importar um ícone só, pelo nome original. É o melhor caminho para os logos do theSVG, porque o módulo com todos eles é
         grande e pesa no modo de desenvolvimento. Aqui o TypeScript não confere o nome; quem avisa é o bundler:
       </P>
-      <Code code={`import github from "icon-is/thesvg/color/github"`} />
+      <Code lang="tsx" code={`import github from "icon-is/thesvg/color/github"`} />
       <H2 id="nomes">Nomes</H2>
       <Table
         head={["Ícone", "No import", "Regra"]}
@@ -539,10 +622,10 @@ function ReactPage() {
   return (
     <>
       <H2 id="instalar">Instalar</H2>
-      <Code code="npm install icon-is" />
+      <Code lang="shell" code="npm install icon-is" />
       <P>Precisa de React 18 ou mais novo.</P>
       <H2 id="usar">Usar</H2>
-      <Code
+      <Code lang="tsx"
         code={`import { Heart, ArrowRight } from "icon-is/react/lucide"
 import { Home } from "icon-is/react/heroicons/solid"
 
@@ -563,15 +646,15 @@ export function Curtir() {
         <C>arrow-right</C> vira <C>ArrowRight</C>, e <C>2fa</C> vira <C>_2fa</C>. Alguns nomes são iguais aos do próprio JavaScript, como{" "}
         <C>Map</C>; renomeie ao importar:
       </P>
-      <Code code={`import { Map as MapIcon } from "icon-is/react/lucide"`} />
+      <Code lang="tsx" code={`import { Map as MapIcon } from "icon-is/react/lucide"`} />
       <H2 id="acessibilidade">Acessibilidade</H2>
       <P>Sem <C>title</C> ou <C>aria-label</C>, o ícone é decorativo e fica escondido dos leitores de tela.</P>
-      <Code code={`<Heart title="Curtir" />`} />
+      <Code lang="tsx" code={`<Heart title="Curtir" />`} />
       <H2 id="um-icone">Um ícone só</H2>
       <P>
         O módulo com todos os logos do theSVG é grande. Para não carregá-lo no modo de desenvolvimento, crie o componente a partir de um ícone:
       </P>
-      <Code
+      <Code lang="tsx"
         code={`import { createIcon } from "icon-is/react"
 import github from "icon-is/thesvg/color/github"
 
@@ -587,7 +670,7 @@ function Cdn({ data }: Ctx) {
     <>
       <H2 id="usar">Usar</H2>
       <P>Coloque o script uma vez na página e use a tag <C>{"<icon-is>"}</C> onde quiser:</P>
-      <Code
+      <Code lang="html"
         title="index.html"
         code={`<script type="module" src="${url}"></script>
 
@@ -611,7 +694,7 @@ function Cdn({ data }: Ctx) {
       <P>Mudar um atributo por JavaScript atualiza o ícone. A tag precisa ser fechada: <C>{"<icon-is …/>"}</C> não funciona em HTML.</P>
       <H2 id="cor">Cor</H2>
       <P>O SVG fica dentro da tag e segue a cor do texto:</P>
-      <Code code={`<icon-is name="heart" style="color: crimson"></icon-is>`} />
+      <Code lang="html" code={`<icon-is name="heart" style="color: crimson"></icon-is>`} />
       <H2 id="versao">Versão e nome errado</H2>
       <P>
         Mantenha a versão na URL, para a página não mudar sozinha. O unpkg também serve: <C>https://unpkg.com/icon-is@{data?.version ?? "0.1.0"}</C>.
@@ -723,7 +806,7 @@ function AtualizarIcones() {
       <Callout>Esta página é para quem mantém a gem. Quem só usa a gem recebe os ícones novos ao atualizar a versão.</Callout>
       <H2 id="versoes">Versões fixadas</H2>
       <P>As versões de cada conjunto ficam em <C>icons.yml</C>:</P>
-      <Code
+      <Code lang="yaml"
         title="icons.yml"
         code={`lucide:
   package: lucide-static
@@ -732,7 +815,7 @@ function AtualizarIcones() {
       />
       <H2 id="sincronizar">Sincronizar</H2>
       <P>Mude a versão e rode:</P>
-      <Code code="bundle exec rake icons:sync" />
+      <Code lang="shell" code="bundle exec rake icons:sync" />
       <P>O comando:</P>
       <UL>
         <li>baixa o pacote do npm;</li>
@@ -743,7 +826,7 @@ function AtualizarIcones() {
         <li>regrava <C>{"icons/<conjunto>/"}</C> com o <C>manifest.json</C> e a licença;</li>
         <li>mostra quantos ícones entraram e saíram.</li>
       </UL>
-      <Code code={`lucide      2524 icons  (+0 / -0)
+      <Code lang="text" code={`lucide      2524 icons  (+0 / -0)
 heroicons   1288 icons  (+0 / -0)
 tabler      7095 icons  (+0 / -0)
 thesvg     10000 icons  (+0 / -0)  317 ignorados (SVG inseguro)`} />
@@ -752,7 +835,7 @@ thesvg     10000 icons  (+0 / -0)  317 ignorados (SVG inseguro)`} />
         O site é gerado dos mesmos arquivos. Os exemplos desta documentação ficam em <C>site/examples.yml</C> e são renderizados pela
         própria gem: se um exemplo deixar de funcionar, o build do site falha.
       </P>
-      <Code code={`bundle exec rake site:dev    # desenvolvimento
+      <Code lang="shell" code={`bundle exec rake site:dev    # desenvolvimento
 bundle exec rake site:build  # gera _site/`} />
     </>
   )

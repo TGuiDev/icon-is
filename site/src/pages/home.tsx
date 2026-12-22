@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { CodeBlock } from "@/components/code-block"
 import { CommandSearch, useCommandShortcut } from "@/components/command-search"
 import { IconGlyph } from "@/components/icon-glyph"
+import { InstallTabs } from "@/components/install-tabs"
 import { LiveHelper } from "@/components/live-helper"
 import { SiteFooter, SiteHeader } from "@/components/site-header"
 import { Example, ExamplesContext } from "@/docs/ui"
@@ -119,39 +120,34 @@ export function HomePage() {
 
   if (redirecting) return null
 
-  const iconCount = data ? data.icons.filter((i) => data.sets.get(i.set)?.kind === "icons" && i.variant === data.sets.get(i.set)?.default_variant).length : 0
-  const brandCount = data ? data.icons.filter((i) => data.sets.get(i.set)?.kind === "brands" && i.variant === data.sets.get(i.set)?.default_variant).length : 0
-
   return (
     <div className="flex min-h-svh flex-col">
       <SiteHeader page="home" version={data?.version} onSearch={() => setCmdOpen(true)} />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6">
-        <section className="grid items-center gap-10 py-12 md:py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
-          <div className="flex flex-col items-start gap-6">
-            <p className="text-muted-foreground font-mono text-xs">gem icon_is · Ruby 3.1+ · Rails, Phlex, ViewComponent</p>
-            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-[3.4rem] lg:leading-[1.05]">
-              Ícones e logos no seu HTML com uma linha de Ruby.
-            </h1>
-            <p className="text-muted-foreground max-w-xl text-lg text-pretty">
-              {iconCount ? formatNumber(iconCount) : "Milhares de"} ícones de Lucide, Heroicons e Tabler e{" "}
-              {brandCount ? formatNumber(brandCount) : "milhares de"} logos de marcas, como SVG inline. Sem fonte de ícones, sem JavaScript e sem
-              CDN.
-            </p>
-            <p className="text-muted-foreground text-sm">
-              Também para{" "}
-              <a className="text-foreground underline underline-offset-4" href={href(docHref("javascript"))}>JavaScript e TypeScript</a>,{" "}
-              <a className="text-foreground underline underline-offset-4" href={href(docHref("react"))}>React</a> e{" "}
-              <a className="text-foreground underline underline-offset-4" href={href(docHref("cdn"))}>HTML via CDN</a>.
-            </p>
-            <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
-              <CodeBlock code="bundle add icon_is" className="w-full sm:w-64" />
-              <Button asChild size="lg">
-                <a href={href("docs/")}>Ler a documentação</a>
-              </Button>
+        <section className="py-12 md:py-16 lg:py-20">
+          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+            <div className="min-w-0">
+              <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:leading-[1.08]">
+                Ícones e logos em SVG, com uma linha de código.
+              </h1>
+              <p className="text-muted-foreground mt-5 max-w-lg text-lg text-pretty">
+                Lucide, Heroicons, Tabler e logos de marcas, com os mesmos nomes em Rails, JavaScript, React e HTML.
+              </p>
+              <InstallTabs version={data?.version} className="mt-8 max-w-lg" />
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Button asChild size="lg">
+                  <a href={href("docs/")}>Ler a documentação</a>
+                </Button>
+                <Button asChild size="lg" variant="outline">
+                  <a href={href("icones.html")}>Ver os ícones</a>
+                </Button>
+              </div>
+            </div>
+            <div className="min-w-0">
+              <LiveHelper data={data} />
             </div>
           </div>
-          <LiveHelper data={data} />
         </section>
 
         <section aria-labelledby="acervo" className="py-10 md:py-14">
@@ -222,7 +218,7 @@ export function HomePage() {
             <p className="text-muted-foreground">Adicione a gem, reinicie o servidor e escreva o primeiro ícone.</p>
           </div>
           <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center md:w-auto">
-            <CodeBlock code="bundle add icon_is" className="w-full sm:w-64" />
+            <CodeBlock lang="shell" code="bundle add icon_is" className="w-full sm:w-64" />
             <Button asChild variant="outline" size="lg">
               <a href={href(docHref("instalacao"))}>Instalação</a>
             </Button>

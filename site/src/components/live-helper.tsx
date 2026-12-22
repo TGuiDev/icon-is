@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 
 import { cn } from "@/lib/utils"
+import { useBackdrop } from "@/lib/contrast"
 import { hasIcon, iconPath, type IconData } from "@/lib/data"
 import { assetUrl } from "@/lib/paths"
 
@@ -141,6 +142,9 @@ export function LiveHelper({ data }: { data: IconData | null }) {
     }
   }, [exists, key, set, activeVariant])
 
+  const colored = info?.kind === "brands" && activeVariant !== "mono"
+  const backdrop = useBackdrop(colored && exists ? assetUrl(iconPath({ name: key, set, variant: activeVariant })) : null, activeVariant)
+
   const takeOver = () => auto && setAuto(false)
   const showVariant = variant && variant !== info?.default_variant
   const rendered = svg?.replace(/^<svg\b/, '<svg width="112" height="112" aria-hidden="true"')
@@ -227,7 +231,8 @@ export function LiveHelper({ data }: { data: IconData | null }) {
       </div>
 
       <div
-        className="bg-card relative grid h-56 place-items-center bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:18px_18px] sm:h-64"
+        {...backdrop}
+        className="logo-stage relative grid h-56 place-items-center bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:18px_18px] sm:h-64"
         aria-live="polite"
       >
         {rendered && (exists || auto) ? (
