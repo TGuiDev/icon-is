@@ -83,6 +83,20 @@ export function DocsLayout({ page, children, ready }: { page: DocPage; children:
           <p className="text-muted-foreground mb-2 text-sm">{page.group}</p>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{page.title}</h1>
           <p className="text-muted-foreground mt-3 text-lg text-balance">{page.description}</p>
+          {items.length > 1 && (
+            <details className="group mt-6 rounded-lg border text-sm xl:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 font-medium [&::-webkit-details-marker]:hidden">
+                Nesta página <ChevronRightIcon className="text-muted-foreground size-4 transition-transform group-open:rotate-90" />
+              </summary>
+              <ul className="space-y-2 border-t px-4 py-3">
+                {items.map((item) => (
+                  <li key={item.id} className={item.level === 3 ? "pl-4" : undefined}>
+                    <a href={`#${item.id}`} className="text-muted-foreground hover:text-foreground">{item.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           <div className="mt-10">{children}</div>
         </article>
 

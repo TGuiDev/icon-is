@@ -90,3 +90,16 @@
   -webkit-mask: var(--src) center / contain no-repeat;
   mask: var(--src) center / contain no-repeat;
 }
+
+/* Code colors. Code boxes are dark in both themes; same palette as the home page demo. */
+.code { @apply text-zinc-200; }
+.code .hljs-comment { @apply text-zinc-500; }
+.code .hljs-template-tag, .code .hljs-punctuation { @apply text-zinc-500; }
+.code .hljs-tag { @apply text-zinc-400; }
+.code :is(.hljs-title, .hljs-name, .hljs-built_in) { @apply text-sky-300; }
+.code :is(.hljs-string, .hljs-regexp, .hljs-link) { @apply text-emerald-300; }
+.code :is(.hljs-symbol, .hljs-number, .hljs-literal, .hljs-variable) { @apply text-amber-300; }
+.code :is(.hljs-keyword, .hljs-doctag) { @apply text-rose-300; }
+.code :is(.hljs-attr, .hljs-attribute, .hljs-property) { @apply text-violet-300; }
+.code :is(.hljs-type, .hljs-title.class_) { @apply text-teal-200; }
+.code .hljs-subst { @apply text-zinc-200; }

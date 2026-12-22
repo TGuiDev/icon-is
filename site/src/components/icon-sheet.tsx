@@ -118,19 +118,19 @@ export function IconSheet({ icon, data, onOpenChange }: { icon: Icon | null; dat
                   <TabsTrigger value="svg">SVG</TabsTrigger>
                 </TabsList>
                 <TabsContent value="erb" className="mt-2">
-                  <CodeBlock code={helperFor(icon, data.sets)} className="[&_pre]:whitespace-pre-wrap" />
+                  <CodeBlock lang="erb" code={helperFor(icon, data.sets)} className="[&_pre]:whitespace-pre-wrap" />
                 </TabsContent>
                 <TabsContent value="js" className="mt-2">
-                  <CodeBlock code={jsFor(icon, data.sets)} className="[&_pre]:whitespace-pre-wrap" />
+                  <CodeBlock lang="tsx" code={jsFor(icon, data.sets)} className="[&_pre]:whitespace-pre-wrap" />
                 </TabsContent>
                 <TabsContent value="react" className="mt-2">
-                  <CodeBlock code={reactFor(icon, data.sets)} className="[&_pre]:whitespace-pre-wrap" />
+                  <CodeBlock lang="tsx" code={reactFor(icon, data.sets)} className="[&_pre]:whitespace-pre-wrap" />
                 </TabsContent>
                 <TabsContent value="cdn" className="mt-2">
-                  <CodeBlock code={cdnFor(icon, data.sets, data.version)} className="[&_pre]:whitespace-pre-wrap" />
+                  <CodeBlock lang="html" code={cdnFor(icon, data.sets, data.version)} className="[&_pre]:whitespace-pre-wrap" />
                 </TabsContent>
                 <TabsContent value="svg" className="mt-2">
-                  <CodeBlock code={svg ? sized(svg, size) : "Carregando…"} className="[&_pre]:max-h-56 [&_pre]:whitespace-pre-wrap [&_pre]:break-all" />
+                  <CodeBlock lang="html" code={svg ? sized(svg, size) : "Carregando…"} className="[&_pre]:max-h-56 [&_pre]:whitespace-pre-wrap [&_pre]:break-all" />
                 </TabsContent>
               </Tabs>
 
