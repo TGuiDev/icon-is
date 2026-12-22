@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CodeBlock } from "@/components/code-block"
 import { brandMeta, helperFor, iconPath, type Icon, type IconData } from "@/lib/data"
 import { assetUrl, href } from "@/lib/paths"
+import { cdnFor, jsFor, reactFor } from "@/lib/snippets"
 
 function sized(svg: string, size: number) {
   return svg.replace(/^<svg\b/, `<svg width="${size}" height="${size}"`)
@@ -110,11 +111,23 @@ export function IconSheet({ icon, data, onOpenChange }: { icon: Icon | null; dat
 
               <Tabs defaultValue="erb">
                 <TabsList>
-                  <TabsTrigger value="erb">Rails (ERB)</TabsTrigger>
+                  <TabsTrigger value="erb">Rails</TabsTrigger>
+                  <TabsTrigger value="js">JS/TS</TabsTrigger>
+                  <TabsTrigger value="react">React</TabsTrigger>
+                  <TabsTrigger value="cdn">CDN</TabsTrigger>
                   <TabsTrigger value="svg">SVG</TabsTrigger>
                 </TabsList>
                 <TabsContent value="erb" className="mt-2">
                   <CodeBlock code={helperFor(icon, data.sets)} className="[&_pre]:whitespace-pre-wrap" />
+                </TabsContent>
+                <TabsContent value="js" className="mt-2">
+                  <CodeBlock code={jsFor(icon, data.sets)} className="[&_pre]:whitespace-pre-wrap" />
+                </TabsContent>
+                <TabsContent value="react" className="mt-2">
+                  <CodeBlock code={reactFor(icon, data.sets)} className="[&_pre]:whitespace-pre-wrap" />
+                </TabsContent>
+                <TabsContent value="cdn" className="mt-2">
+                  <CodeBlock code={cdnFor(icon, data.sets, data.version)} className="[&_pre]:whitespace-pre-wrap" />
                 </TabsContent>
                 <TabsContent value="svg" className="mt-2">
                   <CodeBlock code={svg ? sized(svg, size) : "Carregando…"} className="[&_pre]:max-h-56 [&_pre]:whitespace-pre-wrap [&_pre]:break-all" />

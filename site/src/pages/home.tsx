@@ -138,6 +138,12 @@ export function HomePage() {
               {brandCount ? formatNumber(brandCount) : "milhares de"} logos de marcas, como SVG inline. Sem fonte de ícones, sem JavaScript e sem
               CDN.
             </p>
+            <p className="text-muted-foreground text-sm">
+              Também para{" "}
+              <a className="text-foreground underline underline-offset-4" href={href(docHref("javascript"))}>JavaScript e TypeScript</a>,{" "}
+              <a className="text-foreground underline underline-offset-4" href={href(docHref("react"))}>React</a> e{" "}
+              <a className="text-foreground underline underline-offset-4" href={href(docHref("cdn"))}>HTML via CDN</a>.
+            </p>
             <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
               <CodeBlock code="bundle add icon_is" className="w-full sm:w-64" />
               <Button asChild size="lg">

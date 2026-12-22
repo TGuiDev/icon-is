@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Pacote npm `icon-is` (em `js/`): os mesmos ícones para JavaScript, TypeScript e React, e a tag `<icon-is>` para usar via CDN.
 - Novo conjunto `:thesvg`: 5.989 logos de marcas do theSVG 4.1.7, nas variantes `:color` (padrão), `:mono`, `:light` e `:dark`. Só entram logos com licença aberta; a licença de cada um fica em `icons/thesvg/meta.json`.
 - A sincronização transforma estilos inline em atributos, põe o nome do ícone na frente de cada `id` (dois logos na mesma página não dividem gradientes) e aceita `<use>` e filtros que apontam só para dentro do próprio SVG.
 - Site: página inicial nova, galerias separadas para ícones e marcas.
