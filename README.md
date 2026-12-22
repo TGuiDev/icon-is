@@ -48,6 +48,23 @@ IconIs.sets                                   # => [:lucide, :heroicons, :tabler
 IconIs.icons(set: :tabler, variant: :filled)  # => ["accessible", ...]
 ```
 
+### JavaScript, TypeScript, React e CDN
+
+Os mesmos ícones estão no pacote npm `icon-is`, gerado dos SVGs da gem e com a mesma versão. Veja [`js/README.md`](js/README.md).
+
+```ts
+import { svg } from "icon-is"
+import { heart } from "icon-is/lucide"
+import { Heart } from "icon-is/react/lucide"
+
+svg(heart, { size: 20 }) // "<svg …>"
+```
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/npm/icon-is@0.1.0"></script>
+<icon-is name="heart" size="20"></icon-is>
+```
+
 ### Opções
 
 | Opção | O que faz |
@@ -114,6 +131,17 @@ bundle exec rake icons:sync
 ```
 
 O comando baixa o pacote do npm, padroniza os SVGs (estilos viram atributos, ids ganham o nome do ícone como prefixo), recusa SVGs inseguros, regrava `icons/<conjunto>/` e mostra quantos ícones entraram e saíram.
+
+### Pacote npm
+
+O pacote fica em `js/`, e `dist/` é gerado de `icons/`. A versão em `js/package.json` tem de ser a mesma de `lib/icon_is/version.rb` (um teste confere).
+
+```bash
+bundle exec rake js:test    # compila e testa, comparando cada ícone com a gem
+cd js && npm publish        # compila e publica
+```
+
+O jsDelivr e o unpkg passam a servir a versão assim que ela está no npm.
 
 ### Site
 

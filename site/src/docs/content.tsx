@@ -2,6 +2,7 @@ import { docHref } from "@/docs/pages"
 import { A, C, Callout, Code, Example, H2, H3, P, Table, UL } from "@/docs/ui"
 import { formatNumber, type IconData } from "@/lib/data"
 import { href } from "@/lib/paths"
+import { cdnUrl } from "@/lib/snippets"
 
 const doc = (slug: string) => href(docHref(slug))
 
@@ -16,6 +17,10 @@ function Introducao({ data }: Ctx) {
         <A href="https://heroicons.com">Heroicons</A> e <A href="https://tabler.io/icons">Tabler</A>, e logos de marcas do{" "}
         <A href="https://thesvg.org">theSVG</A>, no seu HTML como SVG inline. São {data ? formatNumber(data.icons.length) : "milhares de"} SVGs,
         todos dentro da gem.
+      </P>
+      <P>
+        Não usa Ruby? Os mesmos ícones estão no pacote npm <C>icon-is</C>, para <A href={doc("javascript")}>JavaScript e TypeScript</A> e{" "}
+        <A href={doc("react")}>React</A>, e em uma <A href={doc("cdn")}>tag via CDN</A> para páginas HTML.
       </P>
       <H2 id="por-que">Por que SVG inline</H2>
       <UL>
@@ -471,6 +476,155 @@ end`}
   )
 }
 
+function JavaScript() {
+  return (
+    <>
+      <H2 id="instalar">Instalar</H2>
+      <Code code="npm install icon-is" />
+      <P>O pacote tem os mesmos ícones e a mesma versão da gem, não tem dependências e já traz os tipos do TypeScript.</P>
+      <H2 id="usar">Usar</H2>
+      <P>
+        Importe o ícone do conjunto e passe para <C>svg</C>, que devolve o SVG como texto. Funciona no navegador e no servidor:
+      </P>
+      <Code
+        code={`import { svg } from "icon-is"
+import { heart, arrowRight } from "icon-is/lucide"
+
+svg(heart)                                          // "<svg …>…</svg>"
+svg(arrowRight, { size: 20, class: "text-red-500" })
+svg(heart, { title: "Curtir", "stroke-width": 1.5 })
+
+document.querySelector("#curtir").innerHTML = svg(heart)`}
+      />
+      <Callout>Só os ícones importados entram no seu bundle. Um nome que não existe dá erro ao compilar com TypeScript.</Callout>
+      <H2 id="conjuntos">Conjuntos e variantes</H2>
+      <P>O caminho do import escolhe o conjunto. Sem variante, vale a padrão:</P>
+      <Code
+        code={`import { home } from "icon-is/heroicons"           // outline
+import { home as homeSolid } from "icon-is/heroicons/solid"
+import { bell } from "icon-is/tabler/filled"
+import { github } from "icon-is/thesvg/mono"`}
+      />
+      <P>
+        Também dá para importar um ícone só, pelo nome original. É o melhor caminho para os logos do theSVG, porque o módulo com todos eles é
+        grande e pesa no modo de desenvolvimento. Aqui o TypeScript não confere o nome; quem avisa é o bundler:
+      </P>
+      <Code code={`import github from "icon-is/thesvg/color/github"`} />
+      <H2 id="nomes">Nomes</H2>
+      <Table
+        head={["Ícone", "No import", "Regra"]}
+        rows={[
+          [<C>arrow-right</C>, <C>arrowRight</C>, "Hífen vira maiúscula."],
+          [<C>2fa</C>, <C>_2fa</C>, <>Dígito no início ganha <C>_</C>.</>],
+          [<C>delete</C>, <C>delete_</C>, <>Palavra reservada do JavaScript ganha <C>_</C> no fim.</>],
+        ]}
+      />
+      <P>Na <A href={href("icones.html")}>galeria</A>, a aba JS/TS de cada ícone já traz o import pronto.</P>
+      <H2 id="opcoes">Opções</H2>
+      <Table
+        head={["Opção", "O que faz"]}
+        rows={[
+          [<C>size</C>, <>Largura e altura. Padrão: <C>24</C>.</>],
+          [<C>class</C>, <>Texto, array ou objeto (<C>{"{ ativo: true }"}</C>).</>],
+          [<C>title</C>, "Texto para leitores de tela. Sem ele o ícone é decorativo."],
+          [<><C>data</C> <C>aria</C></>, <>Objetos que viram <C>data-*</C> e <C>aria-*</C>.</>],
+          ["outros", <>Viram atributos do <C>{"<svg>"}</C>. Os valores são sempre escapados.</>],
+        ]}
+      />
+    </>
+  )
+}
+
+function ReactPage() {
+  return (
+    <>
+      <H2 id="instalar">Instalar</H2>
+      <Code code="npm install icon-is" />
+      <P>Precisa de React 18 ou mais novo.</P>
+      <H2 id="usar">Usar</H2>
+      <Code
+        code={`import { Heart, ArrowRight } from "icon-is/react/lucide"
+import { Home } from "icon-is/react/heroicons/solid"
+
+export function Curtir() {
+  return (
+    <button>
+      <Heart size={20} className="text-red-500" strokeWidth={1.5} /> Curtir
+    </button>
+  )
+}`}
+      />
+      <P>
+        Os componentes aceitam <C>size</C>, <C>title</C>, <C>ref</C> e qualquer outra prop de <C>{"<svg>"}</C>, como <C>onClick</C> e{" "}
+        <C>style</C>. Também funcionam em Server Components.
+      </P>
+      <H2 id="nomes">Nomes</H2>
+      <P>
+        <C>arrow-right</C> vira <C>ArrowRight</C>, e <C>2fa</C> vira <C>_2fa</C>. Alguns nomes são iguais aos do próprio JavaScript, como{" "}
+        <C>Map</C>; renomeie ao importar:
+      </P>
+      <Code code={`import { Map as MapIcon } from "icon-is/react/lucide"`} />
+      <H2 id="acessibilidade">Acessibilidade</H2>
+      <P>Sem <C>title</C> ou <C>aria-label</C>, o ícone é decorativo e fica escondido dos leitores de tela.</P>
+      <Code code={`<Heart title="Curtir" />`} />
+      <H2 id="um-icone">Um ícone só</H2>
+      <P>
+        O módulo com todos os logos do theSVG é grande. Para não carregá-lo no modo de desenvolvimento, crie o componente a partir de um ícone:
+      </P>
+      <Code
+        code={`import { createIcon } from "icon-is/react"
+import github from "icon-is/thesvg/color/github"
+
+export const GitHub = createIcon(github, "GitHub")`}
+      />
+    </>
+  )
+}
+
+function Cdn({ data }: Ctx) {
+  const url = cdnUrl(data?.version ?? "0.1.0")
+  return (
+    <>
+      <H2 id="usar">Usar</H2>
+      <P>Coloque o script uma vez na página e use a tag <C>{"<icon-is>"}</C> onde quiser:</P>
+      <Code
+        title="index.html"
+        code={`<script type="module" src="${url}"></script>
+
+<icon-is name="heart"></icon-is>
+<icon-is name="home" set="heroicons" variant="solid" size="20"></icon-is>
+<icon-is name="github" set="thesvg" variant="mono" title="GitHub"></icon-is>`}
+      />
+      <P>O script é pequeno, e o navegador baixa só os ícones que aparecem na página, uma vez cada.</P>
+      <H2 id="atributos">Atributos</H2>
+      <Table
+        head={["Atributo", "O que faz", "Padrão"]}
+        rows={[
+          [<C>name</C>, "Nome do ícone.", "—"],
+          [<C>set</C>, <><C>lucide</C>, <C>heroicons</C>, <C>tabler</C> ou <C>thesvg</C>.</>, <C>lucide</C>],
+          [<C>variant</C>, <>Variante do conjunto (<A href={doc("variantes")}>ver lista</A>).</>, "a do conjunto"],
+          [<C>size</C>, "Largura e altura.", <C>24</C>],
+          [<C>stroke-width</C>, "Espessura do traço.", "a do ícone"],
+          [<C>title</C>, "Texto para leitores de tela.", "—"],
+        ]}
+      />
+      <P>Mudar um atributo por JavaScript atualiza o ícone. A tag precisa ser fechada: <C>{"<icon-is …/>"}</C> não funciona em HTML.</P>
+      <H2 id="cor">Cor</H2>
+      <P>O SVG fica dentro da tag e segue a cor do texto:</P>
+      <Code code={`<icon-is name="heart" style="color: crimson"></icon-is>`} />
+      <H2 id="versao">Versão e nome errado</H2>
+      <P>
+        Mantenha a versão na URL, para a página não mudar sozinha. O unpkg também serve: <C>https://unpkg.com/icon-is@{data?.version ?? "0.1.0"}</C>.
+        Um ícone que não existe deixa um aviso no console, e a tag fica vazia.
+      </P>
+      <Callout kind="warning" title="Depende da rede">
+        Os ícones aparecem depois que o script carrega. Se o projeto usa Ruby ou tem um build JavaScript, prefira a gem ou o{" "}
+        <A href={doc("javascript")}>pacote npm</A>, que não fazem pedidos extras.
+      </Callout>
+    </>
+  )
+}
+
 function Api() {
   return (
     <>
@@ -619,6 +773,9 @@ export const DOC_CONTENT: Record<string, (ctx: Ctx) => React.ReactNode> = {
   "ruby-puro": RubyPuro,
   phlex: Phlex,
   "view-component": ViewComponent,
+  javascript: JavaScript,
+  react: ReactPage,
+  cdn: Cdn,
   api: Api,
   conjuntos: Conjuntos,
   "atualizar-icones": AtualizarIcones,
